@@ -55,6 +55,14 @@ function ensureJsonLd(id: string) {
   return el;
 }
 
+function toPublicCanonical(url: string) {
+  const value = String(url || "").trim();
+  if (!value) return value;
+  if (value === "https://ksenia-ahmedova.ru") return "https://ksenia-ahmedova.ru/";
+  if (value.endsWith("/")) return value;
+  return `${value}/`;
+}
+
 export function usePageMeta(meta: PageMeta) {
   useEffect(() => {
     const previousTitle = document.title;
@@ -70,6 +78,7 @@ export function usePageMeta(meta: PageMeta) {
     const twitterDescription = ensureNamedMeta("twitter:description");
     const twitterImage = ensureNamedMeta("twitter:image");
     const jsonLd = meta.jsonLd ? ensureJsonLd("route-jsonld") : null;
+    const publicCanonical = toPublicCanonical(meta.canonical);
 
     const previous = {
       robots: robots.getAttribute("content"),
@@ -89,11 +98,11 @@ export function usePageMeta(meta: PageMeta) {
     document.title = meta.title;
     robots.setAttribute("content", meta.robots ?? "index, follow");
     description.setAttribute("content", meta.description);
-    canonical.setAttribute("href", meta.canonical);
+    canonical.setAttribute("href", publicCanonical);
     ogTitle.setAttribute("content", meta.title);
     ogDescription.setAttribute("content", meta.description);
     ogType.setAttribute("content", meta.ogType ?? "article");
-    ogUrl.setAttribute("content", meta.canonical);
+    ogUrl.setAttribute("content", publicCanonical);
     if (meta.ogImage) {
       ogImage.setAttribute("content", meta.ogImage);
       twitterImage.setAttribute("content", meta.ogImage);

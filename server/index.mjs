@@ -1703,6 +1703,19 @@ async function handleStatic(req, res, urlPath) {
       await sendFile(res, filePath);
       return;
     }
+    // Prefer prerendered dist/<route>/index.html (library-ssr) over SPA shell.
+    if (stat.isDirectory()) {
+      const indexHtml = path.join(filePath, "index.html");
+      try {
+        const indexStat = await fs.stat(indexHtml);
+        if (indexStat.isFile()) {
+          await sendFile(res, indexHtml);
+          return;
+        }
+      } catch {
+        // fall through to SPA shell
+      }
+    }
   } catch {
     // Missing hashed assets must not fall back to index.html:
     // browsers treat that HTML as a JS module and the React app stays blank.

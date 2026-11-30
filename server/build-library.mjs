@@ -15,15 +15,15 @@ const SITEMAP = path.join(ROOT, "public", "sitemap.xml");
 
 const STATIC_SITEMAP = [
   { loc: "https://ksenia-ahmedova.ru/", lastmod: "" },
-  { loc: "https://ksenia-ahmedova.ru/articles", lastmod: "" },
-  { loc: "https://ksenia-ahmedova.ru/strah-otverzheniya", lastmod: "2026-09-11" },
-  { loc: "https://ksenia-ahmedova.ru/boyus-prosit", lastmod: "2026-09-12" },
-  { loc: "https://ksenia-ahmedova.ru/strah-otkaza-i-ugozhdenie", lastmod: "2026-09-13" },
-  { loc: "https://ksenia-ahmedova.ru/posle-otkaza-hochu-ischeznut", lastmod: "2026-09-14" },
-  { loc: "https://ksenia-ahmedova.ru/pochemu-ya-uchityvayu-chuzhie-zhelaniya", lastmod: "2026-11-18" },
-  { loc: "https://ksenia-ahmedova.ru/pochemu-ya-zhdu-ot-muzha", lastmod: "2026-11-22" },
-  { loc: "https://ksenia-ahmedova.ru/kogda-govoryat-net", lastmod: "2026-09-11" },
-  { loc: "https://ksenia-ahmedova.ru/praktika-ne-otkazyvatsya-ot-sebya", lastmod: "" },
+  { loc: "https://ksenia-ahmedova.ru/articles/", lastmod: "" },
+  { loc: "https://ksenia-ahmedova.ru/strah-otverzheniya/", lastmod: "2026-09-11" },
+  { loc: "https://ksenia-ahmedova.ru/boyus-prosit/", lastmod: "2026-09-12" },
+  { loc: "https://ksenia-ahmedova.ru/strah-otkaza-i-ugozhdenie/", lastmod: "2026-09-13" },
+  { loc: "https://ksenia-ahmedova.ru/posle-otkaza-hochu-ischeznut/", lastmod: "2026-09-14" },
+  { loc: "https://ksenia-ahmedova.ru/pochemu-ya-uchityvayu-chuzhie-zhelaniya/", lastmod: "2026-11-18" },
+  { loc: "https://ksenia-ahmedova.ru/pochemu-ya-zhdu-ot-muzha/", lastmod: "2026-11-22" },
+  { loc: "https://ksenia-ahmedova.ru/kogda-govoryat-net/", lastmod: "2026-09-11" },
+  { loc: "https://ksenia-ahmedova.ru/praktika-ne-otkazyvatsya-ot-sebya/", lastmod: "" },
 ];
 
 function esc(value) {
@@ -133,7 +133,7 @@ export const LIBRARY_PUBLISHED_SLUGS = ${esc(published.map((item) => item.slug))
   const sitemapEntries = [
     ...STATIC_SITEMAP,
     ...published.map((item) => ({
-      loc: `https://ksenia-ahmedova.ru/${item.slug}`,
+      loc: `https://ksenia-ahmedova.ru/${item.slug}/`,
       lastmod: item.updatedAt || item.date,
     })),
   ];

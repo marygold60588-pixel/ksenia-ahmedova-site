@@ -36,7 +36,7 @@ export default function LibraryArticlePage() {
 
   const meta = useMemo(() => {
     if (!article) return null;
-    const canonical = `${SITE_ORIGIN}/${article.slug}`;
+    const canonical = `${SITE_ORIGIN}/${article.slug}/`;
     const image = article.cover.startsWith("http")
       ? article.cover
       : `${SITE_ORIGIN}${article.cover.startsWith("/") ? "" : "/"}${article.cover}`;

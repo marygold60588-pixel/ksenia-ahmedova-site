@@ -256,7 +256,7 @@ export function validateLibraryArticles(articles) {
 }
 
 export function toSeoEntry(article) {
-  const canonical = `${SITE_ORIGIN}/${article.slug}`;
+  const canonical = `${SITE_ORIGIN}/${article.slug}/`;
   const image = article.cover.startsWith("http")
     ? article.cover
     : `${SITE_ORIGIN}${article.cover.startsWith("/") ? "" : "/"}${article.cover}`;

@@ -211,6 +211,104 @@ const PAGE_SEO = {
       author: { "@id": "https://ksenia-ahmedova.ru/#person" },
     },
   },
+  "/praktika-ne-otkazyvatsya-ot-sebya": {
+    title: "Почему я снова отказываюсь от себя? — бесплатная практика",
+    description:
+      "Бесплатная практика Ксении Ахмедовой: шесть шагов от страха чужого «нет» к вниманию к собственному желанию. Личная карта наблюдений без регистрации.",
+    canonical: "https://ksenia-ahmedova.ru/praktika-ne-otkazyvatsya-ot-sebya",
+    ogType: "website",
+    ogImage: "https://ksenia-ahmedova.ru/media/portraits/gaze-sage.png",
+    robots: "index, follow",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      name: "Почему я снова отказываюсь от себя?",
+      headline: "Почему я снова отказываюсь от себя? — бесплатная практика",
+      description:
+        "Бесплатная практика: шесть шагов от страха чужого «нет» к вниманию к собственному желанию.",
+      inLanguage: "ru",
+      url: "https://ksenia-ahmedova.ru/praktika-ne-otkazyvatsya-ot-sebya",
+      isPartOf: { "@id": "https://ksenia-ahmedova.ru/#website" },
+      author: { "@id": "https://ksenia-ahmedova.ru/#person" },
+    },
+  },
+  "/articles": {
+    title: "Статьи о психологии отношений — Ксения Ахмедова",
+    description:
+      "Психоаналитические статьи о страхе отказа, отвержении, просьбах и границах.",
+    canonical: "https://ksenia-ahmedova.ru/articles",
+    ogType: "website",
+    ogImage: "https://ksenia-ahmedova.ru/media/portraits/gaze-sage.png",
+    robots: "index, follow",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "CollectionPage",
+      name: "Статьи о психологии отношений",
+      headline: "Статьи о психологии отношений — Ксения Ахмедова",
+      description:
+        "Психоаналитические статьи о страхе отказа, отвержении, просьбах и границах.",
+      inLanguage: "ru",
+      url: "https://ksenia-ahmedova.ru/articles",
+      isPartOf: { "@id": "https://ksenia-ahmedova.ru/#website" },
+      author: { "@id": "https://ksenia-ahmedova.ru/#person" },
+    },
+  },
+  "/legal/privacy": {
+    title: "Политика конфиденциальности — Ксения Ахмедова",
+    description:
+      "Политика конфиденциальности и обработки персональных данных сайта ksenia-ahmedova.ru.",
+    canonical: "https://ksenia-ahmedova.ru/legal/privacy",
+    ogType: "website",
+    ogImage: "https://ksenia-ahmedova.ru/media/portraits/gaze-sage.png",
+    robots: "index, follow",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      name: "Политика конфиденциальности",
+      description:
+        "Политика конфиденциальности и обработки персональных данных сайта ksenia-ahmedova.ru.",
+      inLanguage: "ru",
+      url: "https://ksenia-ahmedova.ru/legal/privacy",
+      isPartOf: { "@id": "https://ksenia-ahmedova.ru/#website" },
+    },
+  },
+  "/legal/consent": {
+    title: "Согласие на обработку персональных данных — Ксения Ахмедова",
+    description:
+      "Текст согласия на обработку персональных данных при отправке заявок на сайте ksenia-ahmedova.ru.",
+    canonical: "https://ksenia-ahmedova.ru/legal/consent",
+    ogType: "website",
+    ogImage: "https://ksenia-ahmedova.ru/media/portraits/gaze-sage.png",
+    robots: "index, follow",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      name: "Согласие на обработку персональных данных",
+      description:
+        "Текст согласия на обработку персональных данных при отправке заявок на сайте ksenia-ahmedova.ru.",
+      inLanguage: "ru",
+      url: "https://ksenia-ahmedova.ru/legal/consent",
+      isPartOf: { "@id": "https://ksenia-ahmedova.ru/#website" },
+    },
+  },
+};
+
+/** Paths that must not be indexed (no public app route; SPA shell only). */
+const PRIVATE_ROUTE_SEO = {
+  "/admin": {
+    title: "Служебная страница",
+    description: "Служебная страница. Индексация запрещена.",
+    canonical: "https://ksenia-ahmedova.ru/admin",
+    ogType: "website",
+    ogImage: "https://ksenia-ahmedova.ru/media/portraits/gaze-sage.png",
+    robots: "noindex, nofollow",
+    jsonLd: {
+      "@context": "https://schema.org",
+      "@type": "WebPage",
+      name: "Служебная страница",
+      url: "https://ksenia-ahmedova.ru/admin",
+    },
+  },
 };
 
 function escapeAttr(value) {
@@ -255,14 +353,39 @@ export function normalizePathname(urlPath) {
   return raw || "/";
 }
 
+/** Final public URL shape on production (trailing slash, except already-rooted /). */
+export function toPublicCanonical(url) {
+  const value = String(url || "").trim();
+  if (!value) return value;
+  if (value === "https://ksenia-ahmedova.ru") return "https://ksenia-ahmedova.ru/";
+  if (value.endsWith("/")) return value;
+  return `${value}/`;
+}
+
+function withPublicCanonicals(seo) {
+  const canonical = toPublicCanonical(seo.canonical);
+  let jsonLd = seo.jsonLd;
+  if (jsonLd && typeof jsonLd === "object") {
+    jsonLd = { ...jsonLd };
+    if (typeof jsonLd.url === "string") jsonLd.url = toPublicCanonical(jsonLd.url);
+    if (typeof jsonLd.mainEntityOfPage === "string") {
+      jsonLd.mainEntityOfPage = toPublicCanonical(jsonLd.mainEntityOfPage);
+    }
+  }
+  return { ...seo, canonical, jsonLd };
+}
+
 export function applyRouteSeo(html, urlPath) {
   const pathname = normalizePathname(urlPath);
-  const seo = PAGE_SEO[pathname] || LIBRARY_PAGE_SEO[pathname];
-  if (!seo) return html;
+  const raw =
+    PRIVATE_ROUTE_SEO[pathname] || PAGE_SEO[pathname] || LIBRARY_PAGE_SEO[pathname];
+  if (!raw) return html;
+  const seo = withPublicCanonicals(raw);
 
+  const robots = seo.robots || "index, follow";
   let next = html.replace(/<title>[^<]*<\/title>/i, `<title>${escapeAttr(seo.title)}</title>`);
   next = replaceNamedMeta(next, "description", seo.description);
-  next = replaceNamedMeta(next, "robots", "index, follow");
+  next = replaceNamedMeta(next, "robots", robots);
   next = replaceNamedMeta(next, "twitter:title", seo.title);
   next = replaceNamedMeta(next, "twitter:description", seo.description);
   next = replaceNamedMeta(next, "twitter:image", seo.ogImage);
@@ -276,7 +399,7 @@ export function applyRouteSeo(html, urlPath) {
     `$1$2${escapeAttr(seo.canonical)}$2`,
   );
 
-  if (!next.includes('id="route-jsonld"')) {
+  if (seo.jsonLd && !next.includes('id="route-jsonld"')) {
     const json = JSON.stringify(seo.jsonLd).replace(/</g, "\\u003c");
     next = next.replace(
       "</head>",
