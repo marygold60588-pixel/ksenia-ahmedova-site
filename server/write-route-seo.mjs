@@ -20,6 +20,9 @@ const ROUTES = [
   "/pochemu-ya-zhdu-ot-muzha",
   "/kogda-govoryat-net",
   "/praktika-ne-otkazyvatsya-ot-sebya",
+  "/legal/privacy",
+  "/legal/consent",
+  "/admin",
   ...LIBRARY_PUBLISHED_SLUGS.map((slug) => `/${slug}`),
 ];
 
