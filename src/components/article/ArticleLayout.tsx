@@ -19,12 +19,14 @@ export function ArticleNext({
   href,
   linkLabel,
   onCtaClick,
+  external,
 }: {
   title: string;
   children?: ReactNode;
   href: string;
   linkLabel: string;
   onCtaClick?: () => void;
+  external?: boolean;
 }) {
   return (
     <section className="article-next" aria-labelledby="article-next-title">
@@ -32,7 +34,12 @@ export function ArticleNext({
       <h2 id="article-next-title">{title}</h2>
       {children}
       <p className="article-next-cta">
-        <a className="btn btn-solid" href={href} onClick={onCtaClick}>
+        <a
+          className="btn btn-solid"
+          href={href}
+          onClick={onCtaClick}
+          {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        >
           {linkLabel}
         </a>
       </p>

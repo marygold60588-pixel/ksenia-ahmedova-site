@@ -23,6 +23,13 @@ function practiceCopy(practice: string) {
       body: "Приглашаю пройти бесплатную практику «Почему я снова отказываюсь от себя?»",
     };
   }
+  if (practice === "consultation") {
+    return {
+      title: "Консультация врача-психотерапевта",
+      label: "Записаться на консультацию",
+      body: "Если вы узнаёте в своих отношениях повторяющийся болезненный сценарий и хотите разобраться в его причинах, это можно исследовать в психотерапии.",
+    };
+  }
   return null;
 }
 
@@ -91,6 +98,7 @@ export default function LibraryArticlePage() {
             title={practice.title}
             href={article.practiceHref}
             linkLabel={practice.label}
+            external={article.practice === "consultation"}
             onCtaClick={() =>
               reachGoal(metrikaGoals.articleToPractice, {
                 article: article.slug,

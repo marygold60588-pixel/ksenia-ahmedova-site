@@ -58,6 +58,17 @@ function relatedHtml(slug) {
 function practiceHtml(slug) {
   const cta = LIBRARY_PRACTICE_CTA[slug];
   if (!cta) return "";
+  if (cta.practice === "consultation") {
+    return `
+    <section class="article-next">
+      <p class="kicker">Дальше</p>
+      <h2>Консультация врача-психотерапевта</h2>
+      <p>Если вы узнаёте в своих отношениях повторяющийся болезненный сценарий и хотите разобраться в его причинах, это можно исследовать в психотерапии.</p>
+      <p class="article-next-cta">
+        <a class="btn btn-solid" href="${escapeHtml(cta.href)}" target="_blank" rel="noopener noreferrer">Записаться на консультацию</a>
+      </p>
+    </section>`;
+  }
   return `
     <section class="article-next">
       <p class="kicker">Дальше</p>
@@ -85,7 +96,7 @@ function injectLibraryArticle(html, slug) {
     </div>
   </header>
   <div class="article-body">
-    <figure class="library-cover"><img src="${escapeHtml(cover)}" alt="" width="1600" height="900" /></figure>
+    <figure class="library-cover"><img src="${escapeHtml(cover)}" alt="${escapeHtml(seo.coverAlt || "")}" width="1600" height="900" /></figure>
     <div class="library-article-body">${body}</div>
     ${relatedHtml(slug)}
     ${practiceHtml(slug)}
