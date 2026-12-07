@@ -1,6 +1,6 @@
 import ArticlesPage from "@/pages/ArticlesPage";
 import InteractivePracticePage from "@/pages/InteractivePracticePage";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import YandexMetrikaHits from "@/components/analytics/YandexMetrikaHits";
 import BoyusPrositPage from "@/pages/BoyusPrositPage";
 import ConsentPage from "@/pages/ConsentPage";
@@ -21,6 +21,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/articles" element={<ArticlesPage />} />
+        <Route path="/biblioteka" element={<Navigate to="/articles" replace />} />
         <Route path="/strah-otverzheniya" element={<StrahOtverzheniyaPage />} />
         <Route path="/boyus-prosit" element={<BoyusPrositPage />} />
         <Route path="/strah-otkaza-i-ugozhdenie" element={<StrahOtkazaIUgozhdeniePage />} />

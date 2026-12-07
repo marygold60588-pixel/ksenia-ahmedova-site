@@ -1,7 +1,9 @@
 import ArticleLayout, { ArticleNext } from "@/components/article/ArticleLayout";
 import { boyusPrositMeta } from "@/content/articles/boyus-prosit";
+import { useRemoveRouteSsr } from "@/lib/remove-route-ssr";
 
 export default function BoyusPrositPage() {
+  useRemoveRouteSsr();
   return (
     <ArticleLayout
       meta={boyusPrositMeta}

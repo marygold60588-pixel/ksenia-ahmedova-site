@@ -5,6 +5,7 @@ import { site } from "@/content";
 import { libraryArticles, LIBRARY_CLUSTER_LABELS } from "@/content/library/index.generated";
 import { legacyArticles } from "@/content/library/legacy";
 import { usePageMeta } from "@/lib/page-meta";
+import { useRemoveRouteSsr } from "@/lib/remove-route-ssr";
 
 const articlesMeta = {
   title: "Статьи о психологии отношений — Ксения Ахмедова",
@@ -26,6 +27,7 @@ type CatalogItem = {
 };
 
 export default function ArticlesPage() {
+  useRemoveRouteSsr();
   usePageMeta(articlesMeta);
   const [cluster, setCluster] = useState("all");
 

@@ -3,6 +3,7 @@ import Noise from "@/components/bits/Noise";
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import Hero from "@/components/sections/Hero";
+import { useRemoveRouteSsr } from "@/lib/remove-route-ssr";
 
 const WhoSees = lazy(() => import("@/components/sections/WhoSees"));
 const Consultation = lazy(() => import("@/components/sections/Consultation"));
@@ -18,6 +19,7 @@ function scrollToHash() {
 }
 
 export default function HomePage() {
+  useRemoveRouteSsr();
   useEffect(() => {
     // Opening or refreshing the homepage should always begin at the hero.
     // Clear a stale section hash from previous navigation without reloading.

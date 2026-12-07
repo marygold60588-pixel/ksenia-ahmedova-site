@@ -4,6 +4,7 @@ import { submitLead } from "@/lib/leads";
 import { reachGoal } from "@/lib/metrika";
 import { interpretLocally } from "@/lib/practiceInterpretation";
 import { adaptiveReflection, type PracticeReaction } from "@/lib/practiceAdaptive";
+import { useRemoveRouteSsr } from "@/lib/remove-route-ssr";
 import "./InteractivePracticePage.css";
 
 function practiceApiUrl(path: `/api/practice/${"event" | "stats" | "feedback"}`) {
@@ -61,6 +62,7 @@ function makeThreads(count: number) {
   </svg>;
 }
 export default function InteractivePracticePage() {
+  useRemoveRouteSsr();
   const [data,setData] = useState<Saved>(load);
   const [tab,setTab] = useState<"inquiry"|"journal"|"map"|"feedback">("inquiry");
   const [step,setStep] = useState(0);

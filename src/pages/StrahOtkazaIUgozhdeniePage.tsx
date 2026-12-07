@@ -1,7 +1,9 @@
 import ArticleLayout, { ArticleNext } from "@/components/article/ArticleLayout";
 import { strahOtkazaIUgozhdenieMeta } from "@/content/articles/strah-otkaza-i-ugozhdenie";
+import { useRemoveRouteSsr } from "@/lib/remove-route-ssr";
 
 export default function StrahOtkazaIUgozhdeniePage() {
+  useRemoveRouteSsr();
   return (
     <ArticleLayout
       meta={strahOtkazaIUgozhdenieMeta}

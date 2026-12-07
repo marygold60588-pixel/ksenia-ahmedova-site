@@ -1,11 +1,13 @@
 import ArticleLayout, { ArticleNext } from "@/components/article/ArticleLayout";
 import { pochemuYaUchityvayuChuzhieZhelaniyaMeta } from "@/content/articles/pochemu-ya-uchityvayu-chuzhie-zhelaniya";
+import { useRemoveRouteSsr } from "@/lib/remove-route-ssr";
 
 const COVER_SRC = "/media/portraits/zadumchivaya-passazhirka.jpg";
 const COVER_ALT =
   "Элегантная женщина испытывает недовольство в отношениях, несмотря на внешнее благополучие.";
 
 export default function PochemuYaUchityvayuChuzhieZhelaniyaPage() {
+  useRemoveRouteSsr();
   return (
     <ArticleLayout
       meta={pochemuYaUchityvayuChuzhieZhelaniyaMeta}

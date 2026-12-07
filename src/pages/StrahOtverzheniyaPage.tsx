@@ -3,8 +3,10 @@ import Footer from "@/components/layout/Footer";
 import { site } from "@/content";
 import { strahOtverzheniyaMeta } from "@/content/articles/strah-otverzheniya";
 import { usePageMeta } from "@/lib/page-meta";
+import { useRemoveRouteSsr } from "@/lib/remove-route-ssr";
 
 export default function StrahOtverzheniyaPage() {
+  useRemoveRouteSsr();
   usePageMeta(strahOtverzheniyaMeta);
 
   return (

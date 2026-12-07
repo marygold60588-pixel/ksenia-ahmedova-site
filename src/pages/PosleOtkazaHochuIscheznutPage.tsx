@@ -1,7 +1,9 @@
 import ArticleLayout, { ArticleNext } from "@/components/article/ArticleLayout";
 import { posleOtkazaHochuIscheznutMeta } from "@/content/articles/posle-otkaza-hochu-ischeznut";
+import { useRemoveRouteSsr } from "@/lib/remove-route-ssr";
 
 export default function PosleOtkazaHochuIscheznutPage() {
+  useRemoveRouteSsr();
   return (
     <ArticleLayout
       meta={posleOtkazaHochuIscheznutMeta}

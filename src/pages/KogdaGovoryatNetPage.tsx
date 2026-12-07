@@ -11,6 +11,7 @@ import {
 import { submitLead } from "@/lib/leads";
 import { metrikaGoals, reachGoal } from "@/lib/metrika";
 import { usePageMeta } from "@/lib/page-meta";
+import { useRemoveRouteSsr } from "@/lib/remove-route-ssr";
 
 type Notes = {
   situation: string;
@@ -105,6 +106,7 @@ function practiceComplete(notes: Notes) {
 }
 
 export default function KogdaGovoryatNetPage() {
+  useRemoveRouteSsr();
   usePageMeta(kogdaGovoryatNetMeta);
   const { form } = site;
   const [unlocked, setUnlocked] = useState(false);

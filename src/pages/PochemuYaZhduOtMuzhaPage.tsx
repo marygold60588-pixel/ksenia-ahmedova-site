@@ -1,11 +1,13 @@
 import ArticleLayout, { ArticleNext } from "@/components/article/ArticleLayout";
 import { pochemuYaZhduOtMuzhaMeta } from "@/content/articles/pochemu-ya-zhdu-ot-muzha";
+import { useRemoveRouteSsr } from "@/lib/remove-route-ssr";
 
 const COVER_SRC = "/images/library/pochemu-ya-zhdu-ot-muzha.jpg";
 const COVER_ALT =
   "Женщина в роскошной ванной рядом с золотым полотенцесушителем и открытым участком с проводами.";
 
 export default function PochemuYaZhduOtMuzhaPage() {
+  useRemoveRouteSsr();
   return (
     <ArticleLayout
       meta={pochemuYaZhduOtMuzhaMeta}
