@@ -23,6 +23,8 @@ export function formatLeadText(lead) {
     ? new Date().toLocaleString("ru-RU", { timeZone: "Europe/Moscow" })
     : source.toLocaleString("ru-RU", { timeZone: "Europe/Moscow" });
 
+  const idLine = lead.id ? `ID: ${lead.id}` : null;
+
   if (lead.intent === "personal_review") {
     return [
       "Новая заявка — личный письменный разбор",
@@ -31,6 +33,7 @@ export function formatLeadText(lead) {
       `Контакт: ${lead.contact}`,
       "Источник: практика «Не отказываться от себя»",
       `Дата: ${when}`,
+      ...(idLine ? [idLine] : []),
     ].join("\n");
   }
 
@@ -45,5 +48,6 @@ export function formatLeadText(lead) {
     "",
     `Страница: ${SITE_URL}`,
     `Дата/время: ${when}`,
+    ...(idLine ? [idLine] : []),
   ].join("\n");
 }

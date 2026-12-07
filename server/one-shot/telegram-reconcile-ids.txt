@@ -1,0 +1,4 @@
+# One-shot only. Each ID is applied once (S3 queue/reconcile-done/{id}).
+# Safe to delete this file after successful production deploy.
+# TEST_ADMIN_AUDIT — owner-confirmed Telegram delivery 2026-12-07; prevent queue resend.
+7d925c4e-7a4a-463b-b41c-83db65805597

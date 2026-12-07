@@ -7,11 +7,24 @@ import dns from "node:dns";
 import { lookup } from "node:dns/promises";
 import fs from "node:fs/promises";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { createReadStream } from "node:fs";
 import { maxConfigured, sendMax } from "./max.mjs";
 import { emailConfigured, looksLikeEmail, sendOwnerEmail, sendVisitorEmail } from "./email.mjs";
 import { formatLeadText } from "./lead-text.mjs";
 import { resolveTelegramRelay, telegramRelayEnv } from "./telegram-relay-route.mjs";
+import {
+  classifyTelegramRelayResponse,
+  classifyTelegramTransportError,
+} from "./telegram-relay-result.mjs";
+import {
+  buildOutboundJob,
+  decideTelegramQueueAction,
+  telegramJobDue,
+  parseReconcileTelegramIds,
+  planOutboundRecovery,
+  formatDeadLetterAlert,
+} from "./leads-queue-policy.mjs";
 import { applyRouteSeo } from "./page-seo.mjs";
 import {
   s3Configured,
@@ -22,15 +35,22 @@ import {
   getJson,
   sheetAlreadyMirrored,
   putSheetDedupeMarker,
+  telegramAlreadyDelivered,
+  putTelegramDedupeMarker,
+  objectExists,
+  acquireQueueLock,
+  releaseQueueLock,
+  queueObjectKey,
 } from "./leads-s3-store.mjs";
 
 dns.setDefaultResultOrder("ipv4first");
-const BUILD_ID = "leads-s3-primary-1";
+const BUILD_ID = "leads-async-queue-1";
 const TELEGRAM_HOST = "api.telegram.org";
 const TELEGRAM_PORT = 443;
 const TELEGRAM_TIMEOUT_MS = 15000;
 const LEADS_PERSIST_TIMEOUT_MS = 20000;
 const TELEGRAM_RETRY_MS = 5 * 60 * 1000;
+const OUTBOUND_DRAIN_DEBOUNCE_MS = 250;
 const LEADS_PERSIST_WEBHOOK_URL_DEFAULT =
   "https://n8n.vsellm.info/webhook/ksenia-site-leads-6d9a1ff66528";
 
@@ -501,24 +521,157 @@ async function rewriteJsonl(filePath, keepLine) {
   await fs.writeFile(filePath, kept.length ? `${kept.join("\n")}\n` : "", "utf8");
 }
 
+async function inspectTelegramQueueOnly() {
+  if (!s3Configured()) {
+    return { ok: false, reason: "s3_not_configured", keys: [] };
+  }
+  const listed = await listKeys("queue/telegram/");
+  const keys = listed.keys || [];
+  console.info("[leads] telegram queue inspect", {
+    count: keys.length,
+    keys: keys.slice(0, 20),
+  });
+  return { ok: Boolean(listed.ok), count: keys.length, keys };
+}
+
+async function sendTelegramAlertText(text) {
+  const relay = { ...telegramRelayEnv(), route: "dead_letter_alert" };
+  if (!relay.url || !relay.secret) {
+    return { ok: false, reason: "not_configured" };
+  }
+  let relayUrl;
+  try {
+    relayUrl = new URL(relay.url);
+  } catch {
+    return { ok: false, reason: "relay_invalid_url" };
+  }
+  try {
+    const response = await postTelegramRelay(relayUrl, relay.secret, { text, leadId: null });
+    const classified = classifyTelegramRelayResponse(response.status, response.payload);
+    return {
+      ok: classified.outcome === "delivered",
+      outcome: classified.outcome,
+      reason: classified.reason,
+    };
+  } catch (error) {
+    return classifyTelegramTransportError(error);
+  }
+}
+
+async function notifyTelegramDeadLetter(lead, reason) {
+  const alert = formatDeadLetterAlert(lead, reason);
+  console.error("[leads] telegram dead-letter notify", { leadId: lead?.id || null, reason });
+  const result = await sendTelegramAlertText(alert);
+  if (!result.ok) {
+    console.error("[leads] telegram dead-letter notify failed", {
+      leadId: lead?.id || null,
+      reason: result.reason || result.outcome || "notify_failed",
+    });
+  } else {
+    console.info("[leads] telegram dead-letter notify sent", { leadId: lead?.id || null });
+  }
+  return result;
+}
+
+async function applyTelegramAttemptResult(key, job, lead, result) {
+  // Never treat uncertain as delivered.
+  const outcome =
+    result?.outcome === "delivered" || result?.ok === true
+      ? "delivered"
+      : result?.outcome || "uncertain";
+  const decision = decideTelegramQueueAction({
+    outcome,
+    attempt: job.attempts || 0,
+  });
+  if (decision.action === "done") {
+    await putTelegramDedupeMarker(lead.id, {
+      messageId: result?.messageId || null,
+      route: result?.route || null,
+    });
+    await deleteObject(key);
+    console.info("[leads] telegram delivered", { leadId: lead.id, deduped: Boolean(result?.deduped) });
+    return { delivered: 1, retried: 0, dead: 0 };
+  }
+  if (decision.action === "retry") {
+    await putQueueItem("telegram", lead.id, {
+      ...job,
+      attempts: decision.attempts,
+      nextAttemptAt: decision.nextAttemptAt,
+      lastReason: result?.reason || decision.reason,
+      lastOutcome: outcome,
+    });
+    console.warn("[leads] telegram retry scheduled", {
+      leadId: lead.id,
+      attempts: decision.attempts,
+      nextAttemptAt: decision.nextAttemptAt,
+      reason: result?.reason || null,
+      outcome,
+    });
+    return { delivered: 0, retried: 1, dead: 0 };
+  }
+  await putQueueItem("telegram-dead", lead.id, {
+    ...job,
+    attempts: decision.attempts,
+    deadAt: new Date().toISOString(),
+    lastReason: result?.reason || decision.reason,
+    lastOutcome: outcome,
+  });
+  await deleteObject(key);
+  console.error("[leads] telegram dead-lettered", {
+    leadId: lead.id,
+    reason: result?.reason || decision.reason,
+    outcome,
+  });
+  await notifyTelegramDeadLetter(lead, result?.reason || decision.reason);
+  return { delivered: 0, retried: 0, dead: 1 };
+}
+
 async function drainTelegramRetryQueue() {
   if (s3Configured()) {
     const listed = await listKeys("queue/telegram/");
     let attempted = 0;
     let delivered = 0;
+    let retried = 0;
+    let dead = 0;
+    let skipped = 0;
     for (const key of listed.keys || []) {
       const item = await getJson(key);
-      const lead = item.json?.lead;
+      const job = item.json || {};
+      const lead = job.lead;
       if (!lead?.id) continue;
-      attempted += 1;
-      const result = await sendTelegram(lead);
-      if (result?.ok) {
-        delivered += 1;
+      if (!telegramJobDue(job)) {
+        skipped += 1;
+        continue;
+      }
+      if (await telegramAlreadyDelivered(lead.id)) {
         await deleteObject(key);
-        console.info("[leads] telegram retry delivered s3", { leadId: lead.id });
+        skipped += 1;
+        console.info("[leads] telegram queue cleared dedupe", { leadId: lead.id });
+        continue;
+      }
+      const lock = await acquireQueueLock("telegram", lead.id);
+      if (!lock.ok) {
+        skipped += 1;
+        continue;
+      }
+      try {
+        // Re-check after lock to avoid double-send races.
+        if (await telegramAlreadyDelivered(lead.id)) {
+          await deleteObject(key);
+          skipped += 1;
+          continue;
+        }
+        attempted += 1;
+        const result = await sendTelegram(lead);
+        const stats = await applyTelegramAttemptResult(key, job, lead, result);
+        delivered += stats.delivered;
+        retried += stats.retried;
+        dead += stats.dead;
+      } finally {
+        await releaseQueueLock("telegram", lead.id);
       }
     }
-    return { attempted, delivered };
+    return { attempted, delivered, retried, dead, skipped };
   }
   let raw = "";
   try {
@@ -540,23 +693,32 @@ async function drainTelegramRetryQueue() {
   }
   if (!rows.length) return { attempted: 0, delivered: 0 };
 
-  const deliveredIds = new Set();
+  const removeIds = new Set();
   let attempted = 0;
   let delivered = 0;
   for (const row of rows) {
-    if (!row?.retry || !row?.lead?.id) continue;
+    if (!row?.lead?.id) continue;
+    if (!telegramJobDue(row)) continue;
     attempted += 1;
     const result = await sendTelegram(row.lead);
     if (result?.ok) {
       delivered += 1;
-      deliveredIds.add(row.id || row.leadId || row.lead.id);
+      removeIds.add(row.id || row.leadId || row.lead.id);
       console.info("[leads] telegram retry delivered", { leadId: row.lead.id });
+      continue;
+    }
+    const decision = decideTelegramQueueAction({
+      outcome: result?.outcome || "uncertain",
+      attempt: row.attempts || 0,
+    });
+    if (decision.action === "dead") {
+      removeIds.add(row.id || row.leadId || row.lead.id);
     }
   }
-  if (deliveredIds.size) {
+  if (removeIds.size) {
     await rewriteJsonl(TELEGRAM_FAILURES_FILE, (row) => {
       const key = row.id || row.leadId || row.lead?.id;
-      return !deliveredIds.has(key);
+      return !removeIds.has(key);
     });
   }
   return { attempted, delivered };
@@ -567,25 +729,45 @@ async function drainSheetRetryQueue() {
     const listed = await listKeys("queue/sheet/");
     let attempted = 0;
     let delivered = 0;
+    let skipped = 0;
     for (const key of listed.keys || []) {
       const item = await getJson(key);
-      const lead = item.json?.lead || item.json;
+      const job = item.json || {};
+      const lead = job.lead || item.json;
       if (!lead?.id) continue;
+      if (job.nextAttemptAt && !telegramJobDue(job)) {
+        skipped += 1;
+        continue;
+      }
       if (await sheetAlreadyMirrored(lead.id)) {
         await deleteObject(key);
         delivered += 1;
         continue;
       }
-      attempted += 1;
-      const persist = await persistLeadDurable(lead, {});
-      if (persist.ok) {
-        await putSheetDedupeMarker(lead.id);
-        await deleteObject(key);
-        delivered += 1;
-        console.info("[leads] sheet retry mirrored s3", { leadId: lead.id });
+      const lock = await acquireQueueLock("sheet", lead.id);
+      if (!lock.ok) {
+        skipped += 1;
+        continue;
+      }
+      try {
+        if (await sheetAlreadyMirrored(lead.id)) {
+          await deleteObject(key);
+          delivered += 1;
+          continue;
+        }
+        attempted += 1;
+        const persist = await persistLeadDurable(lead, {});
+        if (persist.ok) {
+          await putSheetDedupeMarker(lead.id);
+          await deleteObject(key);
+          delivered += 1;
+          console.info("[leads] sheet retry mirrored s3", { leadId: lead.id });
+        }
+      } finally {
+        await releaseQueueLock("sheet", lead.id);
       }
     }
-    return { attempted, delivered };
+    return { attempted, delivered, skipped };
   }
   let raw = "";
   try {
@@ -644,20 +826,170 @@ async function drainSheetRetryQueue() {
   return { attempted, delivered };
 }
 
-function startDeliveryRetryLoops() {
-  const tick = async () => {
-    try {
-      const tg = await drainTelegramRetryQueue();
-      const sheet = await drainSheetRetryQueue();
-      if (tg.attempted || sheet.attempted) {
-        console.info("[leads] retry drain", { telegram: tg, sheet });
-      }
-    } catch (error) {
-      console.error("[leads] retry drain failed", { errorCode: networkErrorCode(error) });
+let outboundDrainTimer = null;
+let outboundDrainRunning = false;
+
+async function recoverMissingOutboundJobs() {
+  if (!s3Configured()) return { scanned: 0, repaired: 0 };
+  const listed = await listKeys("queue/outbound-pending/");
+  let scanned = 0;
+  let repaired = 0;
+  for (const key of listed.keys || []) {
+    const item = await getJson(key);
+    const pending = item.json || {};
+    const lead = pending.lead;
+    if (!lead?.id) continue;
+    scanned += 1;
+    const sheetDone = await sheetAlreadyMirrored(lead.id);
+    const telegramDone = await telegramAlreadyDelivered(lead.id);
+    const telegramDead = await objectExists(queueObjectKey("telegram-dead", lead.id));
+    const sheetQueued = await objectExists(queueObjectKey("sheet", lead.id));
+    const telegramQueued = await objectExists(queueObjectKey("telegram", lead.id));
+    const plan = planOutboundRecovery({
+      sheetDone,
+      sheetQueued,
+      telegramDone,
+      telegramDead,
+      telegramQueued,
+    });
+    if (plan.pendingComplete) {
+      await deleteObject(key);
+      continue;
     }
+    const job = buildOutboundJob(lead, { recoveredAt: new Date().toISOString() });
+    if (plan.needSheet) {
+      const put = await putQueueItem("sheet", lead.id, job);
+      if (put.ok) repaired += 1;
+    }
+    if (plan.needTelegram) {
+      const put = await putQueueItem("telegram", lead.id, job);
+      if (put.ok) repaired += 1;
+    }
+  }
+  if (scanned) {
+    console.info("[leads] outbound recovery", { scanned, repaired });
+  }
+  return { scanned, repaired };
+}
+
+async function runOutboundDrain(reason = "interval") {
+  if (outboundDrainRunning) return;
+  outboundDrainRunning = true;
+  try {
+    const recovered = await recoverMissingOutboundJobs();
+    const tg = await drainTelegramRetryQueue();
+    const sheet = await drainSheetRetryQueue();
+    if (tg.attempted || sheet.attempted || tg.skipped || tg.dead || recovered.repaired) {
+      console.info("[leads] retry drain", { reason, recovered, telegram: tg, sheet });
+    }
+  } catch (error) {
+    console.error("[leads] retry drain failed", { errorCode: networkErrorCode(error) });
+  } finally {
+    outboundDrainRunning = false;
+  }
+}
+
+function scheduleOutboundDrain(delayMs = OUTBOUND_DRAIN_DEBOUNCE_MS) {
+  if (outboundDrainTimer) clearTimeout(outboundDrainTimer);
+  outboundDrainTimer = setTimeout(() => {
+    outboundDrainTimer = null;
+    void runOutboundDrain("scheduled");
+  }, delayMs);
+}
+
+async function loadOneShotReconcileIds() {
+  const ids = new Set(parseReconcileTelegramIds(process.env.LEADS_TELEGRAM_RECONCILE_IDS));
+  try {
+    const filePath = path.join(path.dirname(fileURLToPath(import.meta.url)), "one-shot", "telegram-reconcile-ids.txt");
+    const raw = await fs.readFile(filePath, "utf8");
+    const lines = raw
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith("#"));
+    for (const id of parseReconcileTelegramIds(lines.join(","))) ids.add(id);
+  } catch {
+    /* optional one-shot file */
+  }
+  return [...ids];
+}
+
+/**
+ * One-shot reconcile: env LEADS_TELEGRAM_RECONCILE_IDS and/or server/one-shot/telegram-reconcile-ids.txt.
+ * Each ID applied at most once (S3 queue/reconcile-done/{id}). Not permanent business logic.
+ */
+async function reconcileTelegramIdsOnce() {
+  if (!s3Configured()) return { cleared: 0, ids: [] };
+  const ids = await loadOneShotReconcileIds();
+  if (!ids.length) return { cleared: 0, ids: [] };
+  let cleared = 0;
+  for (const id of ids) {
+    try {
+      const already = await objectExists(queueObjectKey("reconcile-done", id));
+      if (already) continue;
+      await putTelegramDedupeMarker(id, { source: "reconcile_once" });
+      await deleteObject(queueObjectKey("telegram", id));
+      await putQueueItem("reconcile-done", id, {
+        leadId: id,
+        appliedAt: new Date().toISOString(),
+        source: "reconcile_once",
+      });
+      cleared += 1;
+      console.info("[leads] reconcile telegram id applied once", { leadId: id });
+    } catch (error) {
+      console.error("[leads] reconcile failed", {
+        leadId: id,
+        errorCode: networkErrorCode(error),
+      });
+    }
+  }
+  return { cleared, ids };
+}
+
+function startDeliveryRetryLoops() {
+  void (async () => {
+    await reconcileTelegramIdsOnce();
+    await inspectTelegramQueueOnly();
+    const sheets = await listKeys("queue/sheet/");
+    console.info("[leads] sheet queue inspect", {
+      count: (sheets.keys || []).length,
+      keys: (sheets.keys || []).slice(0, 20),
+    });
+  })();
+  setTimeout(() => void runOutboundDrain("startup"), 5000);
+  setInterval(() => void runOutboundDrain("interval"), TELEGRAM_RETRY_MS);
+}
+
+async function enqueueLeadOutbound(lead) {
+  const job = buildOutboundJob(lead);
+  // Durable recovery anchor first — survives partial enqueue failures.
+  const pending = await putQueueItem("outbound-pending", lead.id, job);
+  if (!pending?.ok) {
+    console.error("[leads] outbound-pending write failed", { leadId: lead.id });
+  }
+  let sheet = { ok: false };
+  let telegram = { ok: false };
+  try {
+    sheet = await putQueueItem("sheet", lead.id, job);
+  } catch (error) {
+    console.error("[leads] sheet enqueue failed", {
+      leadId: lead.id,
+      errorCode: networkErrorCode(error),
+    });
+  }
+  try {
+    telegram = await putQueueItem("telegram", lead.id, job);
+  } catch (error) {
+    console.error("[leads] telegram enqueue failed", {
+      leadId: lead.id,
+      errorCode: networkErrorCode(error),
+    });
+  }
+  scheduleOutboundDrain();
+  return {
+    pendingQueued: Boolean(pending?.ok),
+    sheetQueued: Boolean(sheet?.ok),
+    telegramQueued: Boolean(telegram?.ok),
   };
-  setTimeout(tick, 15000);
-  setInterval(tick, TELEGRAM_RETRY_MS);
 }
 
 function telegramRelayConfigured() {
@@ -979,8 +1311,10 @@ function telegramHttpsOptions(extra) {
   return options;
 }
 
-function postTelegramRelay(relayUrl, secret, text) {
-  const payload = JSON.stringify({ text });
+function postTelegramRelay(relayUrl, secret, { text, leadId }) {
+  const body = { text };
+  if (leadId) body.leadId = leadId;
+  const payload = JSON.stringify(body);
   const isHttps = relayUrl.protocol === "https:";
   const path = `${relayUrl.pathname || "/"}${relayUrl.search}`;
   return new Promise((resolve, reject) => {
@@ -1008,7 +1342,7 @@ function postTelegramRelay(relayUrl, secret, text) {
           } catch {
             json = null;
           }
-          resolve({ status: response.statusCode || 0, payload: json });
+          resolve({ status: response.statusCode || 0, payload: json, raw });
         });
       },
     );
@@ -1021,93 +1355,102 @@ function postTelegramRelay(relayUrl, secret, text) {
   });
 }
 
-async function sendTelegramMessage(text, relay = null) {
+async function sendTelegramMessage(lead, relay = null) {
   const { url: urlRaw, secret, route } = relay || {
     ...telegramRelayEnv(),
     route: "legacy_relay",
   };
   if (!urlRaw || !secret) {
-    return { ok: false, status: 500, reason: "not_configured" };
+    return { ok: false, outcome: "rejected", status: 500, reason: "not_configured" };
   }
 
   let relayUrl;
   try {
     relayUrl = new URL(urlRaw);
   } catch {
-    return { ok: false, status: 500, reason: "relay_invalid_url" };
+    return { ok: false, outcome: "rejected", status: 500, reason: "relay_invalid_url" };
   }
 
-  console.info("[leads] telegram relay attempt", { route: route || "legacy_relay" });
+  console.info("[leads] telegram relay attempt", {
+    route: route || "legacy_relay",
+    leadId: lead.id || null,
+  });
 
   try {
-    const response = await postTelegramRelay(relayUrl, secret, text);
-    const httpStatus = response.status;
-    const payload = response.payload;
-
-    if (httpStatus >= 200 && httpStatus < 300 && payload && payload.ok === true) {
-      return { ok: true, status: 200, telegramStatus: httpStatus, route: route || "legacy_relay" };
-    }
-
-    return {
-      ok: false,
-      status: 502,
-      reason: "telegram_rejected",
-      telegramStatus: httpStatus,
-      route: route || "legacy_relay",
-    };
-  } catch (error) {
-    const errorCode = networkErrorCode(error);
-    if (isTelegramTimeoutError(error)) {
+    const response = await postTelegramRelay(relayUrl, secret, {
+      text: formatLeadText(lead),
+      leadId: lead.id || null,
+    });
+    const classified = classifyTelegramRelayResponse(response.status, response.payload);
+    if (classified.outcome === "delivered") {
       return {
-        ok: false,
-        status: 502,
-        reason: "telegram_timeout",
-        errorCode: errorCode || "ETIMEDOUT",
+        ok: true,
+        outcome: "delivered",
+        status: 200,
+        telegramStatus: classified.telegramStatus || response.status,
+        messageId: classified.messageId,
         route: route || "legacy_relay",
       };
     }
     return {
       ok: false,
+      outcome: classified.outcome,
+      status: classified.outcome === "rejected" ? 502 : 502,
+      reason: classified.reason,
+      telegramStatus: classified.telegramStatus || response.status,
+      route: route || "legacy_relay",
+    };
+  } catch (error) {
+    const classified = classifyTelegramTransportError(error);
+    return {
+      ok: false,
+      outcome: classified.outcome,
       status: 502,
-      reason: "telegram_network",
-      errorCode,
+      reason: classified.reason,
+      errorCode: classified.errorCode,
       route: route || "legacy_relay",
     };
   }
 }
 
 async function sendTelegram(lead) {
-  const relay = resolveTelegramRelay(lead);
-  const first = await sendTelegramMessage(formatLeadText(lead), relay);
-  if (first?.ok) return first;
-  // One immediate retry for transient relay/network failures (all intents).
-  const second = await sendTelegramMessage(formatLeadText(lead), relay);
-  if (second?.ok) return { ...second, retried: true };
-  // Consultation ingress may reject the shared site secret — fall back to site-leads relay.
-  if (relay.route === "consultation_ingress") {
-    const fallback = { ...telegramRelayEnv(), route: "legacy_relay_fallback" };
-    const third = await sendTelegramMessage(formatLeadText(lead), fallback);
-    if (third?.ok) return { ...third, retried: true, fallback: true };
-    return {
-      ...first,
-      retried: true,
-      retryReason: third?.reason || second?.reason || null,
-      fallbackAttempted: true,
-    };
+  if (lead?.id && s3Configured()) {
+    try {
+      if (await telegramAlreadyDelivered(lead.id)) {
+        return { ok: true, outcome: "delivered", deduped: true, reason: "already_delivered" };
+      }
+    } catch {
+      /* continue */
+    }
   }
-  return { ...first, retried: true, retryReason: second?.reason || null };
+
+  const relay = resolveTelegramRelay(lead);
+  const first = await sendTelegramMessage(lead, relay);
+  if (first?.ok) return first;
+
+  // Hard auth reject on consultation ingress → one fallback to site-leads relay (different worker).
+  if (relay.route === "consultation_ingress" && first?.outcome === "rejected") {
+    const fallback = { ...telegramRelayEnv(), route: "legacy_relay_fallback" };
+    const second = await sendTelegramMessage(lead, fallback);
+    if (second?.ok) return { ...second, fallback: true };
+    return { ...first, fallbackAttempted: true, retryReason: second?.reason || null };
+  }
+
+  // No in-request duplicate send for uncertain/rejected — durable queue owns retries.
+  return first;
 }
 
 function unwrapSettled(result, fallback) {
   return result.status === "fulfilled" ? result.value : fallback;
 }
 
-async function notifyOwner(lead) {
-  const [telegramResult, maxResult, emailResult] = await Promise.allSettled([
-    sendTelegram(lead),
+async function notifyOwner(lead, { includeTelegram = true } = {}) {
+  const tasks = [
+    includeTelegram ? sendTelegram(lead) : Promise.resolve({ ok: false, reason: "queued", skipped: true }),
     sendMax(lead),
     sendOwnerEmail(lead),
-  ]);
+  ];
+  const [telegramResult, maxResult, emailResult] = await Promise.allSettled(tasks);
   return {
     telegram: unwrapSettled(telegramResult, { ok: false, reason: "telegram_network", errorCode: "unexpected" }),
     max: unwrapSettled(maxResult, { ok: false, reason: "max_network", errorCode: "unexpected" }),
@@ -1128,10 +1471,10 @@ async function sendVisitorChannel(lead) {
   return { ok: false, reason: "unknown_channel" };
 }
 
-async function sendLeadNotification(lead) {
+async function sendLeadNotification(lead, options = {}) {
   const [visitorResult, ownerResult] = await Promise.allSettled([
     sendVisitorChannel(lead),
-    notifyOwner(lead),
+    notifyOwner(lead, options),
   ]);
   const visitor = unwrapSettled(visitorResult, { ok: false, reason: "visitor_failed" });
   const owner = unwrapSettled(ownerResult, {
@@ -1437,15 +1780,59 @@ async function handleLeads(req, res) {
     }
   }
 
+  // Fast path: durable S3 save, then durable outbound queues (Sheet + Telegram).
+  // Delivery runs asynchronously via drain with retries/backoff — not fire-and-forget.
+  if (s3Ready && saved.ok) {
+    let queued = { pendingQueued: false, sheetQueued: false, telegramQueued: false };
+    try {
+      queued = await enqueueLeadOutbound(lead);
+    } catch (error) {
+      console.error("[leads] enqueue after s3 failed — recovery pending", {
+        leadId: lead.id,
+        errorCode: networkErrorCode(error),
+      });
+      try {
+        await putQueueItem("outbound-pending", lead.id, buildOutboundJob(lead));
+      } catch (pendingError) {
+        console.error("[leads] outbound-pending fallback failed", {
+          leadId: lead.id,
+          errorCode: networkErrorCode(pendingError),
+        });
+      }
+      scheduleOutboundDrain();
+    }
+    // Max / email: best-effort, non-blocking. Telegram is owned solely by the durable queue.
+    void sendLeadNotification(lead, { includeTelegram: false })
+      .then(({ visitor, owner }) => {
+        logMaxResult(owner.max);
+        logEmailResult(owner.email, "owner");
+        logEmailResult(visitor, "visitor");
+      })
+      .catch((error) => {
+        console.error("[leads] secondary notify failed", { errorCode: networkErrorCode(error) });
+      });
+
+    sendJson(req, res, 200, {
+      ok: true,
+      id: lead.id,
+      s3Saved: true,
+      volumeSaved: false,
+      pendingQueued: queued.pendingQueued,
+      sheetQueued: queued.sheetQueued,
+      telegramQueued: queued.telegramQueued,
+      sheetMirrored: false,
+      telegramDelivered: false,
+      delivery: "queued",
+    });
+    return;
+  }
+
+  // Volume fallback: still queue locally / sync sheet when S3 unavailable.
   let persist = { ok: false, reason: "not_attempted" };
-  if (s3Ready && (await sheetAlreadyMirrored(lead.id))) {
-    persist = { ok: true, id: lead.id, deduped: true };
-    console.info("[leads] sheet mirror skipped dedupe", { id: lead.id });
-  } else {
+  if (!s3Ready) {
     persist = await persistLeadDurable(lead, {});
     if (persist.ok) {
       console.info("[leads] sheet mirror ok", { id: persist.id || lead.id });
-      if (s3Ready) await putSheetDedupeMarker(lead.id);
     } else {
       console.error("[leads] sheet mirror failed", {
         reason: persist.reason || null,
@@ -1454,45 +1841,27 @@ async function handleLeads(req, res) {
       });
       if (saved.ok) {
         try {
-          if (s3Ready) {
-            await putQueueItem("sheet", lead.id, {
+          await fs.mkdir(LEADS_DATA_DIR, { recursive: true });
+          await fs.appendFile(
+            SHEET_FAILURES_FILE,
+            `${JSON.stringify({
               id: lead.id,
+              at: new Date().toISOString(),
               reason: persist.reason || "persist_failed",
-              lead,
-            });
-          } else {
-            await fs.mkdir(LEADS_DATA_DIR, { recursive: true });
-            await fs.appendFile(
-              SHEET_FAILURES_FILE,
-              `${JSON.stringify({
-                id: lead.id,
-                at: new Date().toISOString(),
-                reason: persist.reason || "persist_failed",
-                intent: lead.intent,
-                source: lead.source,
-                lead: {
-                  id: lead.id,
-                  name: lead.name,
-                  contact: lead.contact,
-                  intent: lead.intent,
-                  source: lead.source,
-                  message: lead.message || "",
-                  contactChannel: lead.contactChannel,
-                  createdAt: lead.createdAt,
-                  privacyConsent: lead.privacyConsent === true,
-                },
-              })}\n`,
-              "utf8",
-            );
-          }
+              intent: lead.intent,
+              source: lead.source,
+              lead: buildOutboundJob(lead).lead,
+            })}\n`,
+            "utf8",
+          );
         } catch {
-          /* ignore queue write errors */
+          /* ignore */
         }
       }
     }
   }
 
-  console.info("[leads] notify attempt");
+  console.info("[leads] notify attempt sync-fallback");
   const { visitor, owner } = await sendLeadNotification(lead);
   logTelegramResult(owner.telegram);
   logMaxResult(owner.max);
@@ -1500,27 +1869,14 @@ async function handleLeads(req, res) {
   logEmailResult(visitor, "visitor");
 
   const telegramDelivered = Boolean(owner.telegram?.ok);
-  if (!telegramDelivered) {
+  if (!telegramDelivered && owner.telegram) {
     await recordTelegramDeliveryFailure(lead.id, lead, owner.telegram);
-  }
-
-  // Accept when S3 primary write succeeded (preferred), else RF volume, else sheet transition.
-  if (s3Ready && saved.ok) {
-    sendJson(req, res, 200, {
-      ok: true,
-      telegramDelivered,
-      sheetMirrored: Boolean(persist.ok),
-      s3Saved: true,
-      volumeSaved: false,
-      ...(telegramDelivered ? {} : { telegramReason: owner.telegram?.reason || "telegram_unknown" }),
-      ...(persist.ok ? {} : { sheetReason: persist.reason || "sheet_unavailable" }),
-    });
-    return;
   }
 
   if (!s3Ready && volumeReady && saved.ok) {
     sendJson(req, res, 200, {
       ok: true,
+      id: lead.id,
       telegramDelivered,
       sheetMirrored: Boolean(persist.ok),
       s3Saved: false,
@@ -1535,6 +1891,7 @@ async function handleLeads(req, res) {
   if (!s3Ready && !volumeReady && persist.ok) {
     sendJson(req, res, 200, {
       ok: true,
+      id: lead.id,
       telegramDelivered,
       sheetMirrored: true,
       s3Saved: false,

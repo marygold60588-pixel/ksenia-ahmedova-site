@@ -4,6 +4,7 @@ import { formatLeadText } from "./lead-text.mjs";
 
 test("personal review telegram text omits psychological answers", () => {
   const text = formatLeadText({
+    id: "rev-1",
     name: "Тест",
     contact: "@test_user",
     contactChannel: "telegram",
@@ -18,12 +19,14 @@ test("personal review telegram text omits psychological answers", () => {
   assert.match(text, /Контакт: @test_user/);
   assert.match(text, /Источник: практика «Не отказываться от себя»/);
   assert.match(text, /Дата:/);
+  assert.match(text, /ID: rev-1/);
   assert.doesNotMatch(text, /не должно попасть/);
   assert.doesNotMatch(text, /Сообщение:/);
 });
 
-test("regular lead text stays unchanged in shape", () => {
+test("regular lead text includes id", () => {
   const text = formatLeadText({
+    id: "lead-42",
     name: "Анна",
     contact: "anna@example.com",
     contactChannel: "email",
@@ -35,4 +38,5 @@ test("regular lead text stays unchanged in shape", () => {
   assert.match(text, /Новая заявка с сайта/);
   assert.match(text, /Запрос: Диагностика сценария/);
   assert.match(text, /Сообщение: Вопрос/);
+  assert.match(text, /ID: lead-42/);
 });

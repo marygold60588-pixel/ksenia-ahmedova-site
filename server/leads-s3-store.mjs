@@ -277,3 +277,63 @@ export async function sheetAlreadyMirrored(leadId, env = process.env) {
   });
   return head.status === 200;
 }
+
+export async function putTelegramDedupeMarker(leadId, extras = {}, env = process.env) {
+  return putQueueItem(
+    "telegram-done",
+    leadId,
+    { leadId, delivered: true, deliveredAt: new Date().toISOString(), ...extras },
+    env,
+  );
+}
+
+export async function telegramAlreadyDelivered(leadId, env = process.env) {
+  const head = await s3Request({
+    method: "HEAD",
+    key: queueObjectKey("telegram-done", leadId),
+    body: null,
+    env,
+  });
+  return head.status === 200;
+}
+
+export async function objectExists(key, env = process.env) {
+  const head = await s3Request({ method: "HEAD", key, body: null, env });
+  return head.status === 200;
+}
+
+/** Best-effort distributed lock via S3 If-None-Match; stale locks are stolen. */
+export async function acquireQueueLock(kind, id, ttlMs = 90_000, env = process.env) {
+  const key = queueObjectKey(`lock-${kind}`, id);
+  const now = Date.now();
+  const body = JSON.stringify({
+    lockedAt: new Date(now).toISOString(),
+    expiresAt: new Date(now + ttlMs).toISOString(),
+  });
+  const created = await s3Request({
+    method: "PUT",
+    key,
+    body,
+    extraHeaders: { "if-none-match": "*" },
+    env,
+  });
+  if (created.status === 200 || created.status === 204) {
+    return { ok: true, key, stolen: false };
+  }
+  if (created.status === 412 || created.status === 409) {
+    const existing = await getJson(key, env);
+    const exp = Date.parse(existing.json?.expiresAt || "");
+    if (!existing.ok || Number.isNaN(exp) || exp <= now) {
+      const overwrite = await s3Request({ method: "PUT", key, body, env });
+      if (overwrite.status === 200 || overwrite.status === 204) {
+        return { ok: true, key, stolen: true };
+      }
+    }
+    return { ok: false, key, reason: "lock_held" };
+  }
+  return { ok: false, key, reason: "lock_failed", status: created.status };
+}
+
+export async function releaseQueueLock(kind, id, env = process.env) {
+  return deleteObject(queueObjectKey(`lock-${kind}`, id), env);
+}
