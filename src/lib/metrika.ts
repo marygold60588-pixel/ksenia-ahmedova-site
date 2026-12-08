@@ -7,6 +7,8 @@ export const metrikaGoals = {
   magnetPracticeStart: "magnet_practice_start",
   magnetPracticeComplete: "magnet_practice_complete",
   articleToPractice: "article_to_practice",
+  practiceConsultClickKogda: "practice_consult_click_kogda_govoryat_net",
+  practiceConsultClickSelfRefusal: "practice_consult_click_self_refusal",
 } as const;
 
 export type MetrikaGoal = (typeof metrikaGoals)[keyof typeof metrikaGoals];

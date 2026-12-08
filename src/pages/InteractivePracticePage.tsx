@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { getApiBaseUrl } from "@/api/client";
+import PracticeConsultCta from "@/components/PracticeConsultCta";
 import { submitLead } from "@/lib/leads";
 import { reachGoal } from "@/lib/metrika";
+import { trackPracticeEvent } from "@/lib/practice-events";
 import { interpretLocally } from "@/lib/practiceInterpretation";
 import { adaptiveReflection, type PracticeReaction } from "@/lib/practiceAdaptive";
 import { useRemoveRouteSsr } from "@/lib/remove-route-ssr";
 import "./InteractivePracticePage.css";
 
-function practiceApiUrl(path: `/api/practice/${"event" | "stats" | "feedback"}`) {
+function practiceApiUrl(path: `/api/practice/${"stats" | "feedback"}`) {
   return `${getApiBaseUrl()}${path}`;
 }
 
@@ -87,9 +89,22 @@ export default function InteractivePracticePage() {
   const [feedbackSent,setFeedbackSent] = useState(false);
   const started = useRef(false);
   const finished = useRef(false);
-  useEffect(()=>{ reachGoal("pilot_practice_open"); void fetch(practiceApiUrl("/api/practice/event"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({event:"open"})}).catch(()=>{}); },[]);
-  function recordStart(){if(!started.current){started.current=true;reachGoal("pilot_practice_start");void fetch(practiceApiUrl("/api/practice/event"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({event:"start"})}).catch(()=>{});}}
-  function recordFinish(){if(!finished.current){finished.current=true;reachGoal("pilot_practice_complete");void fetch(practiceApiUrl("/api/practice/event"),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({event:"complete"})}).catch(()=>{});}}
+  useEffect(()=>{
+    reachGoal("pilot_practice_open");
+    void trackPracticeEvent("self-refusal", "open");
+  },[]);
+  function recordStart(){
+    if(started.current) return;
+    started.current=true;
+    reachGoal("pilot_practice_start");
+    void trackPracticeEvent("self-refusal", "start");
+  }
+  function recordFinish(){
+    if(finished.current) return;
+    finished.current=true;
+    reachGoal("pilot_practice_complete");
+    void trackPracticeEvent("self-refusal", "complete");
+  }
   useEffect(()=>{ try { localStorage.setItem(KEY,JSON.stringify(data)); } catch { setNotice("Не удалось сохранить запись на этом устройстве."); } },[data]);
   const completed = steps.every(s=>data.inquiry[s.key].trim());
   const filled = steps.filter(s=>data.inquiry[s.key].trim()).length;
@@ -362,7 +377,8 @@ export default function InteractivePracticePage() {
         <p className="pr-hint">Для записи на консультацию воспользуйтесь контактами на главной странице сайта.</p>
       </section>}
       {notice&&<p className="pr-notice" role="status">{notice}</p>}
-      <footer className="pr-footer"><p>Материал предназначен для самостоятельного исследования, не является диагностикой или психотерапией. Не продолжайте, если вопросы усиливают тяжёлое состояние; при необходимости обратитесь за профессиональной поддержкой.</p><p>Личные ответы хранятся в браузере этого устройства, не передаются на сервер и могут быть доступны другим пользователям этого браузера. Не используйте общее устройство для конфиденциальных записей.</p><div className="pr-actions"><button className="pr-ghost" onClick={exportData}>Экспортировать записи</button><button className="pr-delete" onClick={()=>{if(window.confirm("Удалить все записи этой практики на данном устройстве?")){localStorage.removeItem(KEY);setData(initial);setStep(0);setTab("inquiry");setNotice("Локальные записи удалены.");}}}>Удалить мои записи</button></div></footer>
+      <PracticeConsultCta practiceId="self-refusal" source="self_refusal" />
+      <footer className="pr-footer"><p>Материал предназначен для самостоятельного исследования, не является диагностикой или психотерапией. Не продолжайте, если вопросы усиливают тяжёлое состояние; при необходимости обратитесь за профессиональной поддержкой.</p><p>Личные ответы хранятся в браузере этого устройства, не передаются на сервер и могут быть доступны другим пользователям этого браузера. Не используйте общее устройство для конфиденциальных записей.</p><p className="pr-hint">Для записи на консультацию также можно воспользоваться формой на <a href="/#request">главной странице</a>.</p><div className="pr-actions"><button className="pr-ghost" onClick={exportData}>Экспортировать записи</button><button className="pr-delete" onClick={()=>{if(window.confirm("Удалить все записи этой практики на данном устройстве?")){localStorage.removeItem(KEY);setData(initial);setStep(0);setTab("inquiry");setNotice("Локальные записи удалены.");}}}>Удалить мои записи</button></div></footer>
     </main>
   </div>;
 }

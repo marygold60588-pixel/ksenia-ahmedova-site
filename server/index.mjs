@@ -26,6 +26,16 @@ import {
   formatDeadLetterAlert,
 } from "./leads-queue-policy.mjs";
 import { normalizeIdempotencyKey, resolveLeadId } from "./leads-idempotency.mjs";
+import {
+  practiceAnalyticsConfigured,
+  normalizePracticeId,
+  normalizePracticeEvent,
+  normalizeClientEventId,
+  recordPracticeEvent,
+  getPracticeCounts,
+  migratePracticeCountsFromFile,
+  flushPendingPracticeIncrements,
+} from "./practice-analytics-store.mjs";
 import { applyRouteSeo } from "./page-seo.mjs";
 import {
   s3Configured,
@@ -1964,11 +1974,11 @@ async function handleLeads(req, res) {
   });
 }
 
-// Anonymous practice funnel counts and voluntary feedback; no diary answers are transmitted.
+// Anonymous practice funnel + voluntary feedback. Events: S3 analytics/practice/. No answers/PII.
 const PRACTICE_EVENTS_FILE = path.resolve(process.cwd(), "data", "practice-events.jsonl");
 const PRACTICE_FEEDBACK_FILE = path.resolve(process.cwd(), "data", "practice-feedback.jsonl");
-const PRACTICE_EVENTS = new Set(["open", "start", "complete"]);
 const practiceHits = new Map();
+let practiceMigrationStarted = false;
 function practiceRateLimited(req) {
   const ip = clientIp(req);
   const now = Date.now();
@@ -1976,17 +1986,58 @@ function practiceRateLimited(req) {
   practiceHits.set(ip, [...hits, now]);
   return hits.length >= 20;
 }
+async function ensurePracticeCountsMigrated() {
+  if (practiceMigrationStarted || !practiceAnalyticsConfigured()) return;
+  practiceMigrationStarted = true;
+  try {
+    let raw = "";
+    try {
+      raw = await fs.readFile(PRACTICE_EVENTS_FILE, "utf8");
+    } catch (error) {
+      if (error && error.code !== "ENOENT") throw error;
+    }
+    const result = await migratePracticeCountsFromFile(raw);
+    console.info("[practice] s3 counts migrate", {
+      ok: result.ok,
+      skipped: Boolean(result.skipped),
+    });
+  } catch (error) {
+    console.warn("[practice] migrate skipped", { errorCode: networkErrorCode(error) });
+  }
+  try {
+    const flushed = await flushPendingPracticeIncrements();
+    if (flushed.flushed) {
+      console.info("[practice] pending increments flushed", flushed);
+    }
+  } catch (error) {
+    console.warn("[practice] pending flush skipped", { errorCode: networkErrorCode(error) });
+  }
+}
 async function handlePractice(req, res, urlPath) {
   if (originDenied(req)) return sendJson(req, res, 403, { ok:false });
   if (urlPath === "/api/practice/stats") {
     if (req.method !== "GET") return sendJson(req, res, 405, { ok:false });
-    const counts = { open:0, start:0, complete:0, feedback:0 };
-    try {
-      const raw = await fs.readFile(PRACTICE_EVENTS_FILE, "utf8");
-      for (const line of raw.split("\n")) {
-        try { const e=JSON.parse(line); if (Object.hasOwn(counts,e.event)) counts[e.event]++; } catch {}
+    await ensurePracticeCountsMigrated();
+    const counts = { open:0, start:0, complete:0, consult_click:0, feedback:0, byPractice:null, store:"none" };
+    if (practiceAnalyticsConfigured()) {
+      const stored = await getPracticeCounts();
+      if (stored.ok) {
+        counts.open = Number(stored.counts.open) || 0;
+        counts.start = Number(stored.counts.start) || 0;
+        counts.complete = Number(stored.counts.complete) || 0;
+        counts.consult_click = Number(stored.counts.consult_click) || 0;
+        counts.byPractice = stored.counts.byPractice || null;
+        counts.store = "s3";
       }
-    } catch (error) { if (error.code !== "ENOENT") return sendJson(req,res,500,{ok:false}); }
+    } else {
+      try {
+        const raw = await fs.readFile(PRACTICE_EVENTS_FILE, "utf8");
+        for (const line of raw.split("\n")) {
+          try { const e=JSON.parse(line); if (Object.hasOwn(counts,e.event)) counts[e.event]++; } catch {}
+        }
+        counts.store = "file";
+      } catch (error) { if (error.code !== "ENOENT") return sendJson(req,res,500,{ok:false}); }
+    }
     try {
       const raw = await fs.readFile(PRACTICE_FEEDBACK_FILE, "utf8");
       counts.feedback = raw.split("\n").filter(Boolean).length;
@@ -2003,12 +2054,41 @@ async function handlePractice(req, res, urlPath) {
     return sendJson(req, res, result.status, result.body);
   }
   if (urlPath === "/api/practice/event") {
-    if (!PRACTICE_EVENTS.has(data.event)) return sendJson(req,res,400,{ok:false});
+    const event = normalizePracticeEvent(data.event);
+    const practice = normalizePracticeId(data.practice) || "self-refusal";
+    const clientEventId =
+      normalizeClientEventId(data.clientEventId) ||
+      normalizeClientEventId(data.client_event_id) ||
+      crypto.randomUUID();
+    if (!event) return sendJson(req,res,400,{ok:false, stage:"validation"});
+    await ensurePracticeCountsMigrated();
+    if (practiceAnalyticsConfigured()) {
+      try {
+        const recorded = await recordPracticeEvent({ practice, event, clientEventId });
+        // Analytics must never block practice UX — always 200 after accept.
+        return sendJson(req, res, 200, {
+          ok: true,
+          deduped: Boolean(recorded?.deduped),
+          countsLag: Boolean(recorded?.countsLag),
+          store: "s3",
+          degraded: recorded?.ok === false,
+        });
+      } catch {
+        return sendJson(req, res, 200, { ok: true, store: "s3", degraded: true });
+      }
+    }
+    // Fallback when S3 is unavailable: legacy local file (no PII).
     try {
       await fs.mkdir(path.dirname(PRACTICE_EVENTS_FILE),{recursive:true});
-      await fs.appendFile(PRACTICE_EVENTS_FILE,JSON.stringify({event:data.event,at:new Date().toISOString()})+"\n","utf8");
-      return sendJson(req,res,200,{ok:true});
-    } catch { return sendJson(req,res,500,{ok:false}); }
+      await fs.appendFile(
+        PRACTICE_EVENTS_FILE,
+        JSON.stringify({ event, practice, at: new Date().toISOString() }) + "\n",
+        "utf8",
+      );
+      return sendJson(req,res,200,{ok:true, store:"file"});
+    } catch {
+      return sendJson(req, res, 200, { ok: true, store: "none", degraded: true });
+    }
   }
   if (urlPath === "/api/practice/feedback") {
     if (data.privacyConsent !== true) return sendJson(req,res,400,{ok:false});

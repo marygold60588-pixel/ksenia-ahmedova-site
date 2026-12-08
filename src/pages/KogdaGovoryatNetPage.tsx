@@ -8,8 +8,10 @@ import {
   kogdaGovoryatNetMeta,
   reactions,
 } from "@/content/lead-magnets/kogda-govoryat-net";
+import PracticeConsultCta from "@/components/PracticeConsultCta";
 import { submitLead } from "@/lib/leads";
 import { metrikaGoals, reachGoal } from "@/lib/metrika";
+import { trackPracticeEvent } from "@/lib/practice-events";
 import { usePageMeta } from "@/lib/page-meta";
 import { useRemoveRouteSsr } from "@/lib/remove-route-ssr";
 
@@ -122,6 +124,7 @@ export default function KogdaGovoryatNetPage() {
 
   useEffect(() => {
     reachGoal(metrikaGoals.magnetPageOpen);
+    void trackPracticeEvent("kogda-govoryat-net", "open");
   }, []);
 
   useEffect(() => {
@@ -143,10 +146,12 @@ export default function KogdaGovoryatNetPage() {
     if (!practiceStartSent.current && practiceStarted(notes)) {
       practiceStartSent.current = true;
       reachGoal(metrikaGoals.magnetPracticeStart);
+      void trackPracticeEvent("kogda-govoryat-net", "start");
     }
     if (!practiceCompleteSent.current && practiceComplete(notes)) {
       practiceCompleteSent.current = true;
       reachGoal(metrikaGoals.magnetPracticeComplete);
+      void trackPracticeEvent("kogda-govoryat-net", "complete");
     }
   }, [notes, unlocked]);
 
@@ -219,8 +224,8 @@ export default function KogdaGovoryatNetPage() {
               <p className="magnet-hero-note">
                 Без обещаний избавиться от страха за пять минут. С возможностью лучше понять собственную реакцию.
               </p>
-              <a className="btn btn-solid" href="#magnet-gate-title">
-                Открыть бесплатную карту
+              <a className="btn btn-solid" href={unlocked ? "#karta" : "#magnet-gate-title"}>
+                {unlocked ? "Перейти к карте" : "Открыть бесплатную карту"}
               </a>
             </div>
             <figure className="magnet-portrait">
@@ -396,6 +401,11 @@ export default function KogdaGovoryatNetPage() {
                     <label className="magnet-field magnet-field-short">
                       Свой вариант
                       <textarea value={notes.otherReaction} onChange={onField("otherReaction")} rows={2} />
+                      {!notes.otherReaction.trim() ? (
+                        <span className="magnet-other-hint" role="status">
+                          Кратко опишите свою реакцию — без этого шага карта не считается заполненной.
+                        </span>
+                      ) : null}
                     </label>
                   ) : null}
 
@@ -476,6 +486,8 @@ export default function KogdaGovoryatNetPage() {
                 вопрос: что произошло на самом деле — и что этот отказ заставил меня почувствовать о себе?
               </p>
 
+              <PracticeConsultCta practiceId="kogda-govoryat-net" source="kogda_govoryat_net" />
+
               <section className="magnet-consult">
                 <h2>Когда понимания уже недостаточно</h2>
                 <p>
@@ -494,12 +506,12 @@ export default function KogdaGovoryatNetPage() {
                   Ксения Ахмедова · врач-психотерапевт, психиатр · более 20 лет в профессии
                 </p>
                 <a
-                  className="btn btn-solid"
+                  className="btn btn-ghost"
                   href="https://t.me/chudesa_v_tebe"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Записаться на консультацию
+                  Написать в Telegram-канал
                 </a>
               </section>
             </section>

@@ -1852,19 +1852,80 @@ a {
   color: rgba(247, 243, 235, 0.72);
 }
 
-@media (max-width: 760px) {
+@media (max-width: 767.98px) {
   .magnet-hero-layout {
-    grid-template-columns: 1fr;
-    justify-items: start;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1.35rem;
+    grid-template-columns: none;
+  }
+
+  .magnet-hero .article-hero-copy {
+    width: 100%;
   }
 
   .magnet-portrait {
-    max-width: 9.5rem;
+    width: 100%;
+    max-width: 16rem;
+    margin: 0;
+  }
+
+  .magnet-portrait img {
+    width: 100%;
   }
 
   .magnet-hero .btn-solid {
+    display: inline-flex;
+    justify-content: center;
     width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
   }
+}
+
+.practice-consult-cta {
+  margin-top: 2.4rem;
+  padding-top: 1.6rem;
+  border-top: 1px solid var(--line);
+}
+
+.practice-consult-cta h2 {
+  margin-top: 0;
+}
+
+.practice-consult-cta .btn-solid {
+  margin-top: 1.15rem;
+  text-decoration: none;
+}
+
+.pr-root .practice-consult-cta {
+  border-top-color: rgba(232, 216, 184, 0.22);
+  color: inherit;
+}
+
+.pr-root .practice-consult-cta h2 {
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(1.45rem, 3vw, 1.85rem);
+  color: #f3ebe0;
+}
+
+.pr-root .practice-consult-cta p {
+  color: rgba(243, 235, 224, 0.82);
+  line-height: 1.6;
+}
+
+.pr-root .practice-consult-cta .btn-solid {
+  background: #e8d8b8;
+  color: #1a1714;
+}
+
+.magnet-other-hint {
+  margin: 0.55rem 0 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: #8a4b3a;
 }
 
 .magnet-preview {

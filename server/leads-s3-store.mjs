@@ -172,6 +172,44 @@ export async function getJson(key, env = process.env) {
   }
 }
 
+/** Unconditional JSON put (analytics counters, etc.). */
+export async function putJson(key, value, env = process.env) {
+  const body = JSON.stringify(value);
+  const res = await s3Request({ method: "PUT", key, body, env });
+  return { ok: res.status === 200 || res.status === 204, status: res.status, errorCode: res.errorCode || null };
+}
+
+/** Create-only JSON put via If-None-Match. */
+export async function putJsonCreateOnly(key, value, env = process.env) {
+  const body = JSON.stringify(value);
+  const res = await s3Request({
+    method: "PUT",
+    key,
+    body,
+    extraHeaders: { "if-none-match": "*" },
+    env,
+  });
+  if (res.status === 200 || res.status === 204) return { ok: true, created: true };
+  if (res.status === 412 || res.status === 409) return { ok: true, created: false };
+  return { ok: false, created: false, status: res.status, errorCode: res.errorCode || null };
+}
+
+/** Conditional overwrite via If-Match (optimistic concurrency for analytics counters). */
+export async function putJsonIfMatch(key, value, etag, env = process.env) {
+  if (!etag) return { ok: false, status: 0, reason: "etag_required" };
+  const body = JSON.stringify(value);
+  const res = await s3Request({
+    method: "PUT",
+    key,
+    body,
+    extraHeaders: { "if-match": etag },
+    env,
+  });
+  if (res.status === 200 || res.status === 204) return { ok: true, status: res.status };
+  if (res.status === 412 || res.status === 409) return { ok: false, conflict: true, status: res.status };
+  return { ok: false, status: res.status, errorCode: res.errorCode || null };
+}
+
 export async function putQueueItem(kind, id, payload, env = process.env) {
   const key = queueObjectKey(kind, id);
   const body = JSON.stringify({ ...payload, id, queuedAt: new Date().toISOString() });
