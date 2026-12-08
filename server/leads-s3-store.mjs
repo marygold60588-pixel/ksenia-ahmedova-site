@@ -166,7 +166,9 @@ export async function getJson(key, env = process.env) {
     return { ok: false, status: res.status, errorCode: res.errorCode || null };
   }
   try {
-    return { ok: true, json: JSON.parse(res.body), etag: res.headers?.etag || null };
+    const rawEtag = res.headers?.etag;
+    const etag = Array.isArray(rawEtag) ? rawEtag[0] : rawEtag || null;
+    return { ok: true, json: JSON.parse(res.body), etag };
   } catch {
     return { ok: false, reason: "s3_json_invalid", status: res.status };
   }

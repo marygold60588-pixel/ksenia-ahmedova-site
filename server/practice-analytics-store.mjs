@@ -138,9 +138,15 @@ async function writePracticeCounts(counts, etag, env = process.env) {
     const created = await putJsonCreateOnly(practiceCountsKey(), payload, env);
     if (created.ok && created.created) return { ok: true, created: true };
     if (created.ok && !created.created) return { ok: false, conflict: true, status: 412 };
-    return { ok: false, status: created.status, errorCode: created.errorCode || null };
+    // Some S3 providers reject conditional headers — fall through to plain PUT.
+  } else {
+    const conditional = await putJsonIfMatch(practiceCountsKey(), payload, etag, env);
+    if (conditional.ok) return conditional;
+    if (conditional.conflict) return conditional;
+    // If-Match unsupported/failed oddly: fall through to plain PUT below.
   }
-  return putJsonIfMatch(practiceCountsKey(), payload, etag, env);
+  const put = await putJson(practiceCountsKey(), payload, env);
+  return { ok: put.ok, status: put.status, errorCode: put.errorCode || null, unconditional: true };
 }
 
 export async function putPracticeEventDedupe(practice, event, clientEventId, env = process.env) {
@@ -164,11 +170,19 @@ async function incrementCountsWithRetry(practice, event, env = process.env) {
     const current = await getPracticeCounts(env);
     const next = applyPracticeIncrement(current.ok ? current.counts : emptyPracticeCounts(), practice, event);
     const put = await writePracticeCounts(next, current.ok ? current.etag : null, env);
-    if (put.ok) return { ok: true, attempts: attempt + 1 };
+    if (put.ok) return { ok: true, attempts: attempt + 1, unconditional: Boolean(put.unconditional) };
     if (put.conflict) continue;
     return { ok: false, status: put.status, errorCode: put.errorCode || null };
   }
-  return { ok: false, reason: "counts_conflict_exhausted" };
+  // Provider may always 412 on If-Match: final best-effort unconditional write.
+  const current = await getPracticeCounts(env);
+  const next = applyPracticeIncrement(current.ok ? current.counts : emptyPracticeCounts(), practice, event);
+  const put = await putJson(
+    practiceCountsKey(),
+    { ...next, updatedAt: new Date().toISOString() },
+    env,
+  );
+  return { ok: put.ok, attempts: COUNT_WRITE_ATTEMPTS + 1, unconditional: true, status: put.status };
 }
 
 export async function flushPendingPracticeIncrements(env = process.env) {
