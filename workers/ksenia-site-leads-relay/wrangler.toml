@@ -1,0 +1,8 @@
+name = "ksenia-site-leads-relay"
+main = "src/index.js"
+compatibility_date = "2024-11-01"
+workers_dev = true
+account_id = "4623218e0418dffc11f5d96f48301054"
+
+# Secrets remain on the Worker (do not put values here):
+# RELAY_SECRET, TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID

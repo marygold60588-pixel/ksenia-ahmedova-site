@@ -11,10 +11,12 @@ export type LeadPayload = {
   source: "site-form" | "paper-card" | "agent" | "practice-self-refusal";
   privacyConsent: true;
   createdAt: string;
+  idempotencyKey?: string;
 };
 
 export type LeadResult = {
   ok: boolean;
+  id?: string;
 };
 
 export interface LeadAdapter {
@@ -33,7 +35,7 @@ class LocalLeadAdapter implements LeadAdapter {
     const existing = this.read();
     existing.push(lead);
     window.localStorage.setItem(this.storageKey, JSON.stringify(existing));
-    return { ok: true };
+    return { ok: true, id: lead.idempotencyKey };
   }
 
   read(): LeadPayload[] {
@@ -47,6 +49,53 @@ class LocalLeadAdapter implements LeadAdapter {
   }
 }
 
+/** Client ceiling so the submit button cannot stay disabled on a hung network. */
+const LEAD_FETCH_TIMEOUT_MS = 15_000;
+const IDEM_PREFIX = "akhmedova.idem.v1.";
+
+function fingerprintLead(
+  input: Omit<LeadPayload, "createdAt" | "privacyConsent" | "idempotencyKey">,
+): string {
+  return [
+    input.source,
+    input.intent,
+    input.name.trim().toLowerCase(),
+    input.contact.trim().toLowerCase(),
+    (input.message || "").trim(),
+    input.contactChannel || "",
+  ].join("\u0001");
+}
+
+/** Stable UUID for retries of the same form payload within the browser session. */
+export function getOrCreateIdempotencyKey(
+  input: Omit<LeadPayload, "createdAt" | "privacyConsent" | "idempotencyKey">,
+): string {
+  if (typeof window === "undefined" || !window.sessionStorage) {
+    return crypto.randomUUID();
+  }
+  const storageKey = IDEM_PREFIX + fingerprintLead(input);
+  try {
+    const existing = window.sessionStorage.getItem(storageKey);
+    if (existing && /^[0-9a-f-]{36}$/i.test(existing)) return existing.toLowerCase();
+    const created = crypto.randomUUID();
+    window.sessionStorage.setItem(storageKey, created);
+    return created;
+  } catch {
+    return crypto.randomUUID();
+  }
+}
+
+function clearIdempotencyKey(
+  input: Omit<LeadPayload, "createdAt" | "privacyConsent" | "idempotencyKey">,
+): void {
+  if (typeof window === "undefined" || !window.sessionStorage) return;
+  try {
+    window.sessionStorage.removeItem(IDEM_PREFIX + fingerprintLead(input));
+  } catch {
+    /* ignore */
+  }
+}
+
 class ApiLeadAdapter implements LeadAdapter {
   id = "api";
 
@@ -55,6 +104,8 @@ class ApiLeadAdapter implements LeadAdapter {
       return { ok: false };
     }
 
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), LEAD_FETCH_TIMEOUT_MS);
     try {
       const response = await fetch(`${getApiBaseUrl()}${apiEndpoints.leads}`, {
         method: "POST",
@@ -63,11 +114,19 @@ class ApiLeadAdapter implements LeadAdapter {
           "Content-Type": "application/json",
         },
         body: JSON.stringify(lead),
+        signal: controller.signal,
       });
-      const data = (await response.json().catch(() => null)) as LeadResult | null;
-      return { ok: response.ok && data?.ok === true };
+      const data = (await response.json().catch(() => null)) as
+        | (LeadResult & { id?: string })
+        | null;
+      return {
+        ok: response.ok && data?.ok === true,
+        id: typeof data?.id === "string" ? data.id : undefined,
+      };
     } catch {
       return { ok: false };
+    } finally {
+      clearTimeout(timer);
     }
   }
 }
@@ -76,20 +135,28 @@ const localAdapter = new LocalLeadAdapter();
 const apiAdapter = new ApiLeadAdapter();
 
 export async function submitLead(
-  input: Omit<LeadPayload, "createdAt" | "privacyConsent"> & { privacyConsent?: boolean },
+  input: Omit<LeadPayload, "createdAt" | "privacyConsent" | "idempotencyKey"> & {
+    privacyConsent?: boolean;
+  },
 ): Promise<LeadResult> {
   if (input.privacyConsent !== true) {
     return { ok: false };
   }
+  const idempotencyKey = getOrCreateIdempotencyKey(input);
   const lead: LeadPayload = {
     ...input,
     privacyConsent: true,
     createdAt: new Date().toISOString(),
+    idempotencyKey,
   };
 
-  if (import.meta.env.DEV && !isApiConfigured()) {
-    return localAdapter.send(lead);
-  }
+  const result =
+    import.meta.env.DEV && !isApiConfigured()
+      ? await localAdapter.send(lead)
+      : await apiAdapter.send(lead);
 
-  return apiAdapter.send(lead);
+  if (result.ok) {
+    clearIdempotencyKey(input);
+  }
+  return result;
 }

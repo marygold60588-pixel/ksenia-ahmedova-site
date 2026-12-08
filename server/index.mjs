@@ -25,6 +25,7 @@ import {
   planOutboundRecovery,
   formatDeadLetterAlert,
 } from "./leads-queue-policy.mjs";
+import { normalizeIdempotencyKey, resolveLeadId } from "./leads-idempotency.mjs";
 import { applyRouteSeo } from "./page-seo.mjs";
 import {
   s3Configured,
@@ -44,7 +45,7 @@ import {
 } from "./leads-s3-store.mjs";
 
 dns.setDefaultResultOrder("ipv4first");
-const BUILD_ID = "leads-async-queue-1";
+const BUILD_ID = "leads-fast-idem-1";
 const TELEGRAM_HOST = "api.telegram.org";
 const TELEGRAM_PORT = 443;
 const TELEGRAM_TIMEOUT_MS = 15000;
@@ -306,6 +307,10 @@ function parseLead(raw) {
     return { lead: null, reason: "privacy_consent" };
   }
 
+  const idempotencyKey = normalizeIdempotencyKey(
+    data.idempotencyKey ?? data.idempotency_key ?? data.id,
+  );
+
   return {
     lead: {
       name,
@@ -316,6 +321,7 @@ function parseLead(raw) {
       contactChannel: resolvedChannel,
       createdAt,
       privacyConsent: true,
+      ...(idempotencyKey ? { idempotencyKey } : {}),
     },
     reason: null,
   };
@@ -959,36 +965,61 @@ function startDeliveryRetryLoops() {
   setInterval(() => void runOutboundDrain("interval"), TELEGRAM_RETRY_MS);
 }
 
-async function enqueueLeadOutbound(lead) {
+async function enqueueSheetAndTelegram(lead, job) {
+  const [sheet, telegram] = await Promise.all([
+    putQueueItem("sheet", lead.id, job).catch((error) => {
+      console.error("[leads] sheet enqueue failed", {
+        leadId: lead.id,
+        errorCode: networkErrorCode(error),
+      });
+      return { ok: false };
+    }),
+    putQueueItem("telegram", lead.id, job).catch((error) => {
+      console.error("[leads] telegram enqueue failed", {
+        leadId: lead.id,
+        errorCode: networkErrorCode(error),
+      });
+      return { ok: false };
+    }),
+  ]);
+  return {
+    sheetQueued: Boolean(sheet?.ok),
+    telegramQueued: Boolean(telegram?.ok),
+  };
+}
+
+async function enqueueLeadOutbound(lead, { waitDeliveryQueues = false } = {}) {
   const job = buildOutboundJob(lead);
   // Durable recovery anchor first — survives partial enqueue failures.
+  // Sheet/Telegram queues can complete after the HTTP response; recovery
+  // rescans outbound-pending and backfills missing sheet/telegram slots.
   const pending = await putQueueItem("outbound-pending", lead.id, job);
   if (!pending?.ok) {
     console.error("[leads] outbound-pending write failed", { leadId: lead.id });
   }
-  let sheet = { ok: false };
-  let telegram = { ok: false };
-  try {
-    sheet = await putQueueItem("sheet", lead.id, job);
-  } catch (error) {
-    console.error("[leads] sheet enqueue failed", {
-      leadId: lead.id,
-      errorCode: networkErrorCode(error),
-    });
+  if (waitDeliveryQueues) {
+    const queued = await enqueueSheetAndTelegram(lead, job);
+    scheduleOutboundDrain();
+    return {
+      pendingQueued: Boolean(pending?.ok),
+      sheetQueued: queued.sheetQueued,
+      telegramQueued: queued.telegramQueued,
+    };
   }
-  try {
-    telegram = await putQueueItem("telegram", lead.id, job);
-  } catch (error) {
-    console.error("[leads] telegram enqueue failed", {
-      leadId: lead.id,
-      errorCode: networkErrorCode(error),
+  void enqueueSheetAndTelegram(lead, job)
+    .then(() => scheduleOutboundDrain())
+    .catch((error) => {
+      console.error("[leads] async delivery enqueue failed", {
+        leadId: lead.id,
+        errorCode: networkErrorCode(error),
+      });
+      scheduleOutboundDrain();
     });
-  }
-  scheduleOutboundDrain();
+  scheduleOutboundDrain(250);
   return {
     pendingQueued: Boolean(pending?.ok),
-    sheetQueued: Boolean(sheet?.ok),
-    telegramQueued: Boolean(telegram?.ok),
+    sheetQueued: false,
+    telegramQueued: false,
   };
 }
 
@@ -1752,12 +1783,16 @@ async function handleLeads(req, res) {
 
   const lead = {
     ...parsed.lead,
-    id: crypto.randomUUID(),
+    id: resolveLeadId({
+      idempotencyKey: parsed.lead.idempotencyKey,
+      fallbackId: crypto.randomUUID(),
+    }),
   };
   console.info("[leads] validation ok", {
     source: lead.source,
     intent: lead.intent,
     contactChannel: lead.contactChannel,
+    idempotent: Boolean(parsed.lead.idempotencyKey),
   });
 
   // Primary durable store: Timeweb S3 (if configured), else RF volume. Sheet is non-blocking mirror.
@@ -1780,8 +1815,8 @@ async function handleLeads(req, res) {
     }
   }
 
-  // Fast path: durable S3 save, then durable outbound queues (Sheet + Telegram).
-  // Delivery runs asynchronously via drain with retries/backoff — not fire-and-forget.
+  // Fast path: durable S3 lead + outbound-pending (recovery anchor). Sheet/TG enqueue async.
+  // On restart, recoverMissingOutboundJobs backfills missing sheet/telegram from pending.
   if (s3Ready && saved.ok) {
     let queued = { pendingQueued: false, sheetQueued: false, telegramQueued: false };
     try {
@@ -1792,7 +1827,8 @@ async function handleLeads(req, res) {
         errorCode: networkErrorCode(error),
       });
       try {
-        await putQueueItem("outbound-pending", lead.id, buildOutboundJob(lead));
+        const fallback = await putQueueItem("outbound-pending", lead.id, buildOutboundJob(lead));
+        queued.pendingQueued = Boolean(fallback?.ok);
       } catch (pendingError) {
         console.error("[leads] outbound-pending fallback failed", {
           leadId: lead.id,
@@ -1800,6 +1836,16 @@ async function handleLeads(req, res) {
         });
       }
       scheduleOutboundDrain();
+    }
+    if (!queued.pendingQueued) {
+      sendJson(req, res, 502, {
+        ok: false,
+        stage: "enqueue_failed",
+        reason: "outbound_pending_failed",
+        id: lead.id,
+        s3Saved: true,
+      });
+      return;
     }
     // Max / email: best-effort, non-blocking. Telegram is owned solely by the durable queue.
     void sendLeadNotification(lead, { includeTelegram: false })
@@ -1817,12 +1863,13 @@ async function handleLeads(req, res) {
       id: lead.id,
       s3Saved: true,
       volumeSaved: false,
-      pendingQueued: queued.pendingQueued,
+      pendingQueued: true,
       sheetQueued: queued.sheetQueued,
       telegramQueued: queued.telegramQueued,
       sheetMirrored: false,
       telegramDelivered: false,
       delivery: "queued",
+      existed: Boolean(saved.existed),
     });
     return;
   }
