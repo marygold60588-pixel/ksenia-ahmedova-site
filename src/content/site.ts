@@ -12,6 +12,7 @@ export const site: SiteContent = {
     { label: "Практика", href: "#expert" },
     { label: "Консультации", href: "#consult" },
     { label: "Статьи", href: "/articles" },
+    { label: "Подарок", href: "#gift" },
     { label: "Бесплатная практика", href: "#free-practice" },
     { label: "Заявка", href: "#request" },
   ],
@@ -72,6 +73,19 @@ export const site: SiteContent = {
         "Входной материал: узнать знакомый рисунок до того, как история повторится до конца.",
       format: "Гайд",
     },
+  },
+  giftLead: {
+    kicker: "Бесплатный подарок",
+    title: "Любовь, за которую вы платите собой",
+    subtitle:
+      "7 психологических сценариев отказа от себя и путь к собственным желаниям.",
+    body:
+      "Почему вы соглашаетесь, когда хотите отказаться? Почему собственные желания вызывают чувство вины? Этот психологический путеводитель поможет увидеть скрытые сценарии, из-за которых вы отказываетесь от себя ради сохранения отношений.",
+    cta: "Получить бесплатно",
+    href: "https://t.me/ksenia_akhmedova_bot?start=gift_website",
+    cover: "/media/gifts/lyubov-za-kotoruyu-vy-platite-soboy-cover.webp",
+    coverAlt: "Обложка гайда «Любовь, за которую вы платите собой»",
+    note: "PDF придёт в Telegram-боте. Без форм и регистрации на сайте.",
   },
   freePractice: {
     kicker: "Бесплатная практика",

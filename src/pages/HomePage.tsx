@@ -8,8 +8,9 @@ import { useRemoveRouteSsr } from "@/lib/remove-route-ssr";
 const WhoSees = lazy(() => import("@/components/sections/WhoSees"));
 const Consultation = lazy(() => import("@/components/sections/Consultation"));
 const Traces = lazy(() => import("@/components/sections/Traces"));
+const GiftLead = lazy(() => import("@/components/sections/GiftLead"));
 const FreePractice = lazy(() => import("@/components/sections/FreePractice"));
-const PaperCard = lazy(() => import("@/components/sections/PaperCard"));
+// PaperCard (#material) kept in codebase but hidden from public homepage.
 const Request = lazy(() => import("@/components/sections/Request"));
 
 function scrollToHash() {
@@ -48,8 +49,8 @@ export default function HomePage() {
           <WhoSees />
           <Consultation />
           <Traces />
+          <GiftLead />
           <FreePractice />
-          <PaperCard />
           <Request />
         </Suspense>
       </main>

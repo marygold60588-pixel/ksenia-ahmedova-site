@@ -84,6 +84,17 @@ export type SiteContent = {
     hint: string;
     item: Gift;
   };
+  giftLead: {
+    kicker: string;
+    title: string;
+    subtitle: string;
+    body: string;
+    cta: string;
+    href: string;
+    cover: string;
+    coverAlt: string;
+    note: string;
+  };
   freePractice: {
     kicker: string;
     title: string;
