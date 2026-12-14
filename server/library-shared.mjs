@@ -26,8 +26,8 @@ export const RESERVED_SLUGS = new Set([
 ]);
 
 export const PRACTICE_HREF = {
-  "kogda-net": "/kogda-govoryat-net",
-  "otkaz-ot-sebya": "/praktika-ne-otkazyvatsya-ot-sebya",
+  "kogda-net": "/kogda-govoryat-net/",
+  "otkaz-ot-sebya": "/praktika-ne-otkazyvatsya-ot-sebya/",
   consultation: "https://t.me/ksenia_akhmedova_bot?start=website",
   none: "",
 };
