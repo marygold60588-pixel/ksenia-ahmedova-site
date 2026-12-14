@@ -75,6 +75,15 @@ export type SiteContent = {
     image: string;
     imageAlt: string;
     video: string;
+    welcomeVideo: {
+      title: string;
+      paragraphs: string[];
+      name: string;
+      specialties: string;
+      experience: string;
+      src: string;
+      poster: string;
+    };
   };
   gift: {
     kicker: string;

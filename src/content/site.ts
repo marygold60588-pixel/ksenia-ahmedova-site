@@ -59,6 +59,18 @@ export const site: SiteContent = {
     image: "/media/portraits/gaze-cream.png",
     imageAlt: "Ксения Ахмедова",
     video: "/media/video/portrait-02.mp4",
+    welcomeVideo: {
+      title: "Давайте познакомимся",
+      paragraphs: [
+        "В психотерапии для меня важно не только облегчить состояние человека, но и понять, почему он снова оказывается в знакомой болезненной ситуации, даже когда уже многое осознаёт.",
+        "В этом коротком видео я рассказываю о своём подходе и о том, как работаю с отношениями, повторяющимися сценариями и внутренними конфликтами.",
+      ],
+      name: "Ксения Ахмедова",
+      specialties: "Врач-психотерапевт, психиатр, психоаналитик",
+      experience: "Более 20 лет практики",
+      src: "/media/video/welcome-visitka.mp4",
+      poster: "/media/video/welcome-visitka-poster.png",
+    },
   },
   gift: {
     kicker: "Материал",

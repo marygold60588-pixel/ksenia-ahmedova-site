@@ -10,6 +10,8 @@ export const metrikaGoals = {
   practiceConsultClickKogda: "practice_consult_click_kogda_govoryat_net",
   practiceConsultClickSelfRefusal: "practice_consult_click_self_refusal",
   giftClick: "gift_click",
+  welcomeVideoStart: "welcome_video_start",
+  welcomeVideoComplete: "welcome_video_complete",
 } as const;
 
 export type MetrikaGoal = (typeof metrikaGoals)[keyof typeof metrikaGoals];

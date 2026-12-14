@@ -5,6 +5,7 @@ import ScrollReveal from "@/components/bits/ScrollReveal";
 import { site } from "@/content";
 import { useReveal } from "@/hooks/useReveal";
 import { assetUrl } from "@/lib/asset";
+import WelcomeVideo from "@/components/sections/WelcomeVideo";
 
 export default function WhoSees() {
   const { expert } = site;
@@ -12,6 +13,7 @@ export default function WhoSees() {
 
   return (
     <section className="section expert reveal" id="expert" ref={ref}>
+      <div className="expert-layout">
       <div className="expert-copy">
         <p className="kicker">{expert.kicker}</p>
         <BlurText text={expert.title} as="h2" className="section-title" />
@@ -39,6 +41,8 @@ export default function WhoSees() {
             <source src={assetUrl(expert.video)} type="video/mp4" />
           </video>
         </figure>
+      </div>
+      <WelcomeVideo {...expert.welcomeVideo} />
       </div>
     </section>
   );
