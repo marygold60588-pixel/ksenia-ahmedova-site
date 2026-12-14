@@ -11,7 +11,7 @@ const articlesMeta = {
   title: "Статьи о психологии отношений — Ксения Ахмедова",
   description:
     "Психоаналитические статьи о страхе отказа, отвержении, просьбах и границах.",
-  canonical: "https://ksenia-ahmedova.ru/articles",
+  canonical: "https://ksenia-ahmedova.ru/articles/",
   ogType: "website",
 };
 
@@ -33,7 +33,7 @@ export default function ArticlesPage() {
 
   const items = useMemo<CatalogItem[]>(() => {
     const library = libraryArticles.map((article) => ({
-      href: `/${article.slug}`,
+      href: `/${article.slug}/`,
       title: article.h1,
       description: article.description,
       cluster: article.cluster,

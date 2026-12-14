@@ -19,7 +19,7 @@ export const LEGACY_CLUSTER_LABELS = {
 
 export const legacyArticles: LegacyCatalogItem[] = [
   {
-    href: "/pochemu-ya-zhdu-ot-muzha",
+    href: "/pochemu-ya-zhdu-ot-muzha/",
     title: "Почему я годами жду от мужа того, что давно могу сделать сама?",
     description:
       "Почему женщина годами ждёт помощи от мужа, хотя может решить проблему самостоятельно? Психоаналитический разбор ожидания, обиды и потребности в заботе.",
@@ -32,7 +32,7 @@ export const legacyArticles: LegacyCatalogItem[] = [
     source: "legacy",
   },
   {
-    href: "/pochemu-ya-uchityvayu-chuzhie-zhelaniya",
+    href: "/pochemu-ya-uchityvayu-chuzhie-zhelaniya/",
     title: "Почему я всегда учитываю чужие желания, а мои никто не замечает?",
     description:
       "Почему мы уступаем близким, отказываемся от собственных желаний, а затем испытываем обиду и раздражение.",
@@ -45,7 +45,7 @@ export const legacyArticles: LegacyCatalogItem[] = [
     source: "legacy",
   },
   {
-    href: "/strah-otverzheniya",
+    href: "/strah-otverzheniya/",
     title: "Страх отвержения: почему отказ ощущается как «меня нет»",
     description: "Когда чужое «нет» переживается как угроза собственной ценности.",
     cluster: "rejection",
@@ -56,7 +56,7 @@ export const legacyArticles: LegacyCatalogItem[] = [
     source: "legacy",
   },
   {
-    href: "/boyus-prosit",
+    href: "/boyus-prosit/",
     title: "Почему я боюсь просить",
     description: "Почему простая просьба может ощущаться как опасность и что стоит за этим страхом.",
     cluster: "asking",
@@ -67,7 +67,7 @@ export const legacyArticles: LegacyCatalogItem[] = [
     source: "legacy",
   },
   {
-    href: "/strah-otkaza-i-ugozhdenie",
+    href: "/strah-otkaza-i-ugozhdenie/",
     title: "Почему я соглашаюсь, хотя не хочу",
     description: "О привычке говорить «да» раньше, чем удаётся услышать собственное желание.",
     cluster: "asking",
@@ -78,7 +78,7 @@ export const legacyArticles: LegacyCatalogItem[] = [
     source: "legacy",
   },
   {
-    href: "/posle-otkaza-hochu-ischeznut",
+    href: "/posle-otkaza-hochu-ischeznut/",
     title: "Почему после отказа хочется исчезнуть",
     description:
       "Почему после отказа хочется отступить, замолчать и отказаться от того, что было важно.",

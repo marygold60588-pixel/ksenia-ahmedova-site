@@ -58,9 +58,19 @@ function ensureJsonLd(id: string) {
 function toPublicCanonical(url: string) {
   const value = String(url || "").trim();
   if (!value) return value;
+  if (value.includes("#")) return value;
   if (value === "https://ksenia-ahmedova.ru") return "https://ksenia-ahmedova.ru/";
   if (value.endsWith("/")) return value;
   return `${value}/`;
+}
+
+function withPublicJsonLd(data: object) {
+  const next = { ...(data as Record<string, unknown>) };
+  if (typeof next.url === "string") next.url = toPublicCanonical(next.url);
+  if (typeof next.mainEntityOfPage === "string") {
+    next.mainEntityOfPage = toPublicCanonical(next.mainEntityOfPage);
+  }
+  return next;
 }
 
 export function usePageMeta(meta: PageMeta) {
@@ -110,7 +120,7 @@ export function usePageMeta(meta: PageMeta) {
     twitterTitle.setAttribute("content", meta.title);
     twitterDescription.setAttribute("content", meta.description);
     if (jsonLd && meta.jsonLd) {
-      jsonLd.textContent = escapeJson(meta.jsonLd);
+      jsonLd.textContent = escapeJson(withPublicJsonLd(meta.jsonLd));
     }
 
     return () => {

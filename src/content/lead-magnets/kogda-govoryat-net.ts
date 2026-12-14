@@ -5,7 +5,7 @@ export const NOTES_KEY = "akhmedova.kogda-govoryat-net.notes";
 
 export const kogdaGovoryatNetMeta = {
   path: "/kogda-govoryat-net",
-  canonical: `${SITE_ORIGIN}/kogda-govoryat-net`,
+  canonical: `${SITE_ORIGIN}/kogda-govoryat-net/`,
   title: "Когда мне говорят «нет»: карта реакции на отказ",
   description:
     "Короткий рабочий материал Ксении Ахмедовой: как отличить факт отказа от переживания отвержения и заметить свой автоматизм — замереть, угодить или исчезнуть.",
@@ -20,7 +20,7 @@ export const kogdaGovoryatNetMeta = {
     description:
       "Короткий рабочий материал: как отличить факт отказа от переживания отвержения и заметить свой автоматизм.",
     inLanguage: "ru",
-    url: `${SITE_ORIGIN}/kogda-govoryat-net`,
+    url: `${SITE_ORIGIN}/kogda-govoryat-net/`,
     isPartOf: { "@id": `${SITE_ORIGIN}/#website` },
     author: { "@id": `${SITE_ORIGIN}/#person` },
   },

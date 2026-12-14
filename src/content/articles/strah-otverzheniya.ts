@@ -2,7 +2,7 @@ export const SITE_ORIGIN = "https://ksenia-ahmedova.ru";
 
 export const strahOtverzheniyaMeta = {
   path: "/strah-otverzheniya",
-  canonical: `${SITE_ORIGIN}/strah-otverzheniya`,
+  canonical: `${SITE_ORIGIN}/strah-otverzheniya/`,
   title: "Страх отвержения: почему отказ ощущается как «меня нет»",
   description:
     "Чем страх отказа отличается от страха отвержения. Почему можно понимать, что ничего страшного не случилось, и всё равно реагировать стыдом, тревогой или желанием исчезнуть.",
@@ -19,8 +19,8 @@ export const strahOtverzheniyaMeta = {
     inLanguage: "ru",
     datePublished: "2026-09-11",
     dateModified: "2026-09-11",
-    mainEntityOfPage: `${SITE_ORIGIN}/strah-otverzheniya`,
-    url: `${SITE_ORIGIN}/strah-otverzheniya`,
+    mainEntityOfPage: `${SITE_ORIGIN}/strah-otverzheniya/`,
+    url: `${SITE_ORIGIN}/strah-otverzheniya/`,
     image: `${SITE_ORIGIN}/images/library/strah-otverzheniya.jpg`,
     author: {
       "@type": "Person",

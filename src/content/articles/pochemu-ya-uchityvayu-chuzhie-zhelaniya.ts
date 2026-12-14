@@ -4,7 +4,7 @@ const COVER = `${SITE_ORIGIN}/media/portraits/zadumchivaya-passazhirka.jpg`;
 
 export const pochemuYaUchityvayuChuzhieZhelaniyaMeta = {
   path: "/pochemu-ya-uchityvayu-chuzhie-zhelaniya",
-  canonical: `${SITE_ORIGIN}/pochemu-ya-uchityvayu-chuzhie-zhelaniya`,
+  canonical: `${SITE_ORIGIN}/pochemu-ya-uchityvayu-chuzhie-zhelaniya/`,
   title: "Почему я учитываю чужие желания, а мои не замечают | Ксения Ахмедова",
   description:
     "Почему мы уступаем близким, отказываемся от собственных желаний, а затем испытываем обиду и раздражение. Психоаналитический взгляд на отношения.",
@@ -21,8 +21,8 @@ export const pochemuYaUchityvayuChuzhieZhelaniyaMeta = {
     inLanguage: "ru",
     datePublished: "2026-11-18",
     dateModified: "2026-11-18",
-    mainEntityOfPage: `${SITE_ORIGIN}/pochemu-ya-uchityvayu-chuzhie-zhelaniya`,
-    url: `${SITE_ORIGIN}/pochemu-ya-uchityvayu-chuzhie-zhelaniya`,
+    mainEntityOfPage: `${SITE_ORIGIN}/pochemu-ya-uchityvayu-chuzhie-zhelaniya/`,
+    url: `${SITE_ORIGIN}/pochemu-ya-uchityvayu-chuzhie-zhelaniya/`,
     image: COVER,
     author: {
       "@type": "Person",

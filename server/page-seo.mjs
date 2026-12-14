@@ -5,7 +5,7 @@ const PAGE_SEO = {
     title: "Страх отвержения: почему отказ ощущается как «меня нет»",
     description:
       "Чем страх отказа отличается от страха отвержения. Почему можно понимать, что ничего страшного не случилось, и всё равно реагировать стыдом, тревогой или желанием исчезнуть.",
-    canonical: "https://ksenia-ahmedova.ru/strah-otverzheniya",
+    canonical: "https://ksenia-ahmedova.ru/strah-otverzheniya/",
     ogType: "article",
     ogImage: "https://ksenia-ahmedova.ru/images/library/strah-otverzheniya.jpg",
     jsonLd: {
@@ -17,8 +17,8 @@ const PAGE_SEO = {
       inLanguage: "ru",
       datePublished: "2026-09-11",
       dateModified: "2026-09-11",
-      mainEntityOfPage: "https://ksenia-ahmedova.ru/strah-otverzheniya",
-      url: "https://ksenia-ahmedova.ru/strah-otverzheniya",
+      mainEntityOfPage: "https://ksenia-ahmedova.ru/strah-otverzheniya/",
+      url: "https://ksenia-ahmedova.ru/strah-otverzheniya/",
       image: "https://ksenia-ahmedova.ru/images/library/strah-otverzheniya.jpg",
       author: {
         "@type": "Person",
@@ -36,7 +36,7 @@ const PAGE_SEO = {
     title: "Почему я боюсь просить: страх отказа и «я слишком»",
     description:
       "Почему я боюсь просить и боюсь попросить помощи. Страх попросить часто связан не с самой просьбой, а с тем, что отказ начинает означать про меня.",
-    canonical: "https://ksenia-ahmedova.ru/boyus-prosit",
+    canonical: "https://ksenia-ahmedova.ru/boyus-prosit/",
     ogType: "article",
     ogImage: "https://ksenia-ahmedova.ru/images/library/boyus-prosit.jpg",
     jsonLd: {
@@ -48,8 +48,8 @@ const PAGE_SEO = {
       inLanguage: "ru",
       datePublished: "2026-09-12",
       dateModified: "2026-09-12",
-      mainEntityOfPage: "https://ksenia-ahmedova.ru/boyus-prosit",
-      url: "https://ksenia-ahmedova.ru/boyus-prosit",
+      mainEntityOfPage: "https://ksenia-ahmedova.ru/boyus-prosit/",
+      url: "https://ksenia-ahmedova.ru/boyus-prosit/",
       image: "https://ksenia-ahmedova.ru/images/library/boyus-prosit.jpg",
       author: {
         "@type": "Person",
@@ -67,7 +67,7 @@ const PAGE_SEO = {
     title: "Почему я соглашаюсь, хотя не хочу: страх отказа и угождение",
     description:
       "Почему я соглашаюсь, хотя не хочу, и боюсь сказать нет. Часто это не про «неумение ставить границы», а про страх, что своё «нет» испортит отношение.",
-    canonical: "https://ksenia-ahmedova.ru/strah-otkaza-i-ugozhdenie",
+    canonical: "https://ksenia-ahmedova.ru/strah-otkaza-i-ugozhdenie/",
     ogType: "article",
     ogImage: "https://ksenia-ahmedova.ru/images/library/strah-otkaza-i-ugozhdenie.jpg",
     jsonLd: {
@@ -79,8 +79,8 @@ const PAGE_SEO = {
       inLanguage: "ru",
       datePublished: "2026-09-13",
       dateModified: "2026-09-13",
-      mainEntityOfPage: "https://ksenia-ahmedova.ru/strah-otkaza-i-ugozhdenie",
-      url: "https://ksenia-ahmedova.ru/strah-otkaza-i-ugozhdenie",
+      mainEntityOfPage: "https://ksenia-ahmedova.ru/strah-otkaza-i-ugozhdenie/",
+      url: "https://ksenia-ahmedova.ru/strah-otkaza-i-ugozhdenie/",
       image: "https://ksenia-ahmedova.ru/images/library/strah-otkaza-i-ugozhdenie.jpg",
       author: {
         "@type": "Person",
@@ -98,7 +98,7 @@ const PAGE_SEO = {
     title: "Почему после отказа хочется исчезнуть: холод, «мне не надо» и дистанция",
     description:
       "Почему после отказа хочется исчезнуть, закрыться или уйти первым. Часто это не равнодушие, а способ не встретить следующее «нет».",
-    canonical: "https://ksenia-ahmedova.ru/posle-otkaza-hochu-ischeznut",
+    canonical: "https://ksenia-ahmedova.ru/posle-otkaza-hochu-ischeznut/",
     ogType: "article",
     ogImage: "https://ksenia-ahmedova.ru/images/library/posle-otkaza-hochu-ischeznut.jpg",
     jsonLd: {
@@ -110,8 +110,8 @@ const PAGE_SEO = {
       inLanguage: "ru",
       datePublished: "2026-09-14",
       dateModified: "2026-09-14",
-      mainEntityOfPage: "https://ksenia-ahmedova.ru/posle-otkaza-hochu-ischeznut",
-      url: "https://ksenia-ahmedova.ru/posle-otkaza-hochu-ischeznut",
+      mainEntityOfPage: "https://ksenia-ahmedova.ru/posle-otkaza-hochu-ischeznut/",
+      url: "https://ksenia-ahmedova.ru/posle-otkaza-hochu-ischeznut/",
       image: "https://ksenia-ahmedova.ru/images/library/posle-otkaza-hochu-ischeznut.jpg",
       author: {
         "@type": "Person",
@@ -129,7 +129,7 @@ const PAGE_SEO = {
     title: "Почему я учитываю чужие желания, а мои не замечают | Ксения Ахмедова",
     description:
       "Почему мы уступаем близким, отказываемся от собственных желаний, а затем испытываем обиду и раздражение. Психоаналитический взгляд на отношения.",
-    canonical: "https://ksenia-ahmedova.ru/pochemu-ya-uchityvayu-chuzhie-zhelaniya",
+    canonical: "https://ksenia-ahmedova.ru/pochemu-ya-uchityvayu-chuzhie-zhelaniya/",
     ogType: "article",
     ogImage: "https://ksenia-ahmedova.ru/media/portraits/zadumchivaya-passazhirka.jpg",
     jsonLd: {
@@ -141,8 +141,8 @@ const PAGE_SEO = {
       inLanguage: "ru",
       datePublished: "2026-11-18",
       dateModified: "2026-11-18",
-      mainEntityOfPage: "https://ksenia-ahmedova.ru/pochemu-ya-uchityvayu-chuzhie-zhelaniya",
-      url: "https://ksenia-ahmedova.ru/pochemu-ya-uchityvayu-chuzhie-zhelaniya",
+      mainEntityOfPage: "https://ksenia-ahmedova.ru/pochemu-ya-uchityvayu-chuzhie-zhelaniya/",
+      url: "https://ksenia-ahmedova.ru/pochemu-ya-uchityvayu-chuzhie-zhelaniya/",
       image: "https://ksenia-ahmedova.ru/media/portraits/zadumchivaya-passazhirka.jpg",
       author: {
         "@type": "Person",
@@ -162,7 +162,7 @@ const PAGE_SEO = {
     title: "Почему я жду от мужа обещанного и не решаю сама? | Ксения Ахмедова",
     description:
       "Почему женщина годами ждёт помощи от мужа, хотя может решить проблему самостоятельно? Психоаналитический разбор ожидания, обиды и потребности в заботе.",
-    canonical: "https://ksenia-ahmedova.ru/pochemu-ya-zhdu-ot-muzha",
+    canonical: "https://ksenia-ahmedova.ru/pochemu-ya-zhdu-ot-muzha/",
     ogType: "article",
     ogImage: "https://ksenia-ahmedova.ru/images/library/pochemu-ya-zhdu-ot-muzha.jpg",
     jsonLd: {
@@ -174,8 +174,8 @@ const PAGE_SEO = {
       inLanguage: "ru",
       datePublished: "2026-11-22",
       dateModified: "2026-11-22",
-      mainEntityOfPage: "https://ksenia-ahmedova.ru/pochemu-ya-zhdu-ot-muzha",
-      url: "https://ksenia-ahmedova.ru/pochemu-ya-zhdu-ot-muzha",
+      mainEntityOfPage: "https://ksenia-ahmedova.ru/pochemu-ya-zhdu-ot-muzha/",
+      url: "https://ksenia-ahmedova.ru/pochemu-ya-zhdu-ot-muzha/",
       image: "https://ksenia-ahmedova.ru/images/library/pochemu-ya-zhdu-ot-muzha.jpg",
       author: {
         "@type": "Person",
@@ -195,7 +195,7 @@ const PAGE_SEO = {
     title: "Когда мне говорят «нет»: карта реакции на отказ",
     description:
       "Короткий рабочий материал Ксении Ахмедовой: как отличить факт отказа от переживания отвержения и заметить свой автоматизм — замереть, угодить или исчезнуть.",
-    canonical: "https://ksenia-ahmedova.ru/kogda-govoryat-net",
+    canonical: "https://ksenia-ahmedova.ru/kogda-govoryat-net/",
     ogType: "website",
     ogImage: "https://ksenia-ahmedova.ru/media/portraits/gaze-sage.png",
     jsonLd: {
@@ -206,7 +206,7 @@ const PAGE_SEO = {
       description:
         "Короткий рабочий материал: как отличить факт отказа от переживания отвержения и заметить свой автоматизм.",
       inLanguage: "ru",
-      url: "https://ksenia-ahmedova.ru/kogda-govoryat-net",
+      url: "https://ksenia-ahmedova.ru/kogda-govoryat-net/",
       isPartOf: { "@id": "https://ksenia-ahmedova.ru/#website" },
       author: { "@id": "https://ksenia-ahmedova.ru/#person" },
     },
@@ -215,7 +215,7 @@ const PAGE_SEO = {
     title: "Почему я снова отказываюсь от себя? — бесплатная практика",
     description:
       "Бесплатная практика Ксении Ахмедовой: шесть шагов от страха чужого «нет» к вниманию к собственному желанию. Личная карта наблюдений без регистрации.",
-    canonical: "https://ksenia-ahmedova.ru/praktika-ne-otkazyvatsya-ot-sebya",
+    canonical: "https://ksenia-ahmedova.ru/praktika-ne-otkazyvatsya-ot-sebya/",
     ogType: "website",
     ogImage: "https://ksenia-ahmedova.ru/media/portraits/gaze-sage.png",
     robots: "index, follow",
@@ -227,7 +227,7 @@ const PAGE_SEO = {
       description:
         "Бесплатная практика: шесть шагов от страха чужого «нет» к вниманию к собственному желанию.",
       inLanguage: "ru",
-      url: "https://ksenia-ahmedova.ru/praktika-ne-otkazyvatsya-ot-sebya",
+      url: "https://ksenia-ahmedova.ru/praktika-ne-otkazyvatsya-ot-sebya/",
       isPartOf: { "@id": "https://ksenia-ahmedova.ru/#website" },
       author: { "@id": "https://ksenia-ahmedova.ru/#person" },
     },
@@ -236,7 +236,7 @@ const PAGE_SEO = {
     title: "Статьи о психологии отношений — Ксения Ахмедова",
     description:
       "Психоаналитические статьи о страхе отказа, отвержении, просьбах и границах.",
-    canonical: "https://ksenia-ahmedova.ru/articles",
+    canonical: "https://ksenia-ahmedova.ru/articles/",
     ogType: "website",
     ogImage: "https://ksenia-ahmedova.ru/media/portraits/gaze-sage.png",
     robots: "index, follow",
@@ -248,7 +248,7 @@ const PAGE_SEO = {
       description:
         "Психоаналитические статьи о страхе отказа, отвержении, просьбах и границах.",
       inLanguage: "ru",
-      url: "https://ksenia-ahmedova.ru/articles",
+      url: "https://ksenia-ahmedova.ru/articles/",
       isPartOf: { "@id": "https://ksenia-ahmedova.ru/#website" },
       author: { "@id": "https://ksenia-ahmedova.ru/#person" },
     },
@@ -257,7 +257,7 @@ const PAGE_SEO = {
     title: "Политика конфиденциальности — Ксения Ахмедова",
     description:
       "Политика конфиденциальности и обработки персональных данных сайта ksenia-ahmedova.ru.",
-    canonical: "https://ksenia-ahmedova.ru/legal/privacy",
+    canonical: "https://ksenia-ahmedova.ru/legal/privacy/",
     ogType: "website",
     ogImage: "https://ksenia-ahmedova.ru/media/portraits/gaze-sage.png",
     robots: "index, follow",
@@ -268,7 +268,7 @@ const PAGE_SEO = {
       description:
         "Политика конфиденциальности и обработки персональных данных сайта ksenia-ahmedova.ru.",
       inLanguage: "ru",
-      url: "https://ksenia-ahmedova.ru/legal/privacy",
+      url: "https://ksenia-ahmedova.ru/legal/privacy/",
       isPartOf: { "@id": "https://ksenia-ahmedova.ru/#website" },
     },
   },
@@ -276,7 +276,7 @@ const PAGE_SEO = {
     title: "Согласие на обработку персональных данных — Ксения Ахмедова",
     description:
       "Текст согласия на обработку персональных данных при отправке заявок на сайте ksenia-ahmedova.ru.",
-    canonical: "https://ksenia-ahmedova.ru/legal/consent",
+    canonical: "https://ksenia-ahmedova.ru/legal/consent/",
     ogType: "website",
     ogImage: "https://ksenia-ahmedova.ru/media/portraits/gaze-sage.png",
     robots: "index, follow",
@@ -287,7 +287,7 @@ const PAGE_SEO = {
       description:
         "Текст согласия на обработку персональных данных при отправке заявок на сайте ksenia-ahmedova.ru.",
       inLanguage: "ru",
-      url: "https://ksenia-ahmedova.ru/legal/consent",
+      url: "https://ksenia-ahmedova.ru/legal/consent/",
       isPartOf: { "@id": "https://ksenia-ahmedova.ru/#website" },
     },
   },
@@ -298,7 +298,7 @@ const PRIVATE_ROUTE_SEO = {
   "/admin": {
     title: "Служебная страница",
     description: "Служебная страница. Индексация запрещена.",
-    canonical: "https://ksenia-ahmedova.ru/admin",
+    canonical: "https://ksenia-ahmedova.ru/admin/",
     ogType: "website",
     ogImage: "https://ksenia-ahmedova.ru/media/portraits/gaze-sage.png",
     robots: "noindex, nofollow",
@@ -306,7 +306,7 @@ const PRIVATE_ROUTE_SEO = {
       "@context": "https://schema.org",
       "@type": "WebPage",
       name: "Служебная страница",
-      url: "https://ksenia-ahmedova.ru/admin",
+      url: "https://ksenia-ahmedova.ru/admin/",
     },
   },
 };
@@ -353,10 +353,11 @@ export function normalizePathname(urlPath) {
   return raw || "/";
 }
 
-/** Final public URL shape on production (trailing slash, except already-rooted /). */
+/** Final public URL shape on production (trailing slash, except fragment identifiers). */
 export function toPublicCanonical(url) {
   const value = String(url || "").trim();
   if (!value) return value;
+  if (value.includes("#")) return value;
   if (value === "https://ksenia-ahmedova.ru") return "https://ksenia-ahmedova.ru/";
   if (value.endsWith("/")) return value;
   return `${value}/`;

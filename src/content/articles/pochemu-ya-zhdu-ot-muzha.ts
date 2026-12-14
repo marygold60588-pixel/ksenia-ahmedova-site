@@ -4,7 +4,7 @@ const COVER = `${SITE_ORIGIN}/images/library/pochemu-ya-zhdu-ot-muzha.jpg`;
 
 export const pochemuYaZhduOtMuzhaMeta = {
   path: "/pochemu-ya-zhdu-ot-muzha",
-  canonical: `${SITE_ORIGIN}/pochemu-ya-zhdu-ot-muzha`,
+  canonical: `${SITE_ORIGIN}/pochemu-ya-zhdu-ot-muzha/`,
   title: "Почему я жду от мужа обещанного и не решаю сама? | Ксения Ахмедова",
   description:
     "Почему женщина годами ждёт помощи от мужа, хотя может решить проблему самостоятельно? Психоаналитический разбор ожидания, обиды и потребности в заботе.",
@@ -21,8 +21,8 @@ export const pochemuYaZhduOtMuzhaMeta = {
     inLanguage: "ru",
     datePublished: "2026-11-22",
     dateModified: "2026-11-22",
-    mainEntityOfPage: `${SITE_ORIGIN}/pochemu-ya-zhdu-ot-muzha`,
-    url: `${SITE_ORIGIN}/pochemu-ya-zhdu-ot-muzha`,
+    mainEntityOfPage: `${SITE_ORIGIN}/pochemu-ya-zhdu-ot-muzha/`,
+    url: `${SITE_ORIGIN}/pochemu-ya-zhdu-ot-muzha/`,
     image: COVER,
     author: {
       "@type": "Person",
