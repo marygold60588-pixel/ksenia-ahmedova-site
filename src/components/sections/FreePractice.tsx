@@ -31,7 +31,7 @@ export default function FreePractice() {
               и увидеть, где появляется возможность поступить иначе.
             </p>
             <div className="scenario-feature-cta">
-              <Button href="/praktika-ne-otkazyvatsya-ot-sebya" variant="ghost">
+              <Button href="/praktika-ne-otkazyvatsya-ot-sebya/" variant="ghost">
                 Пройти бесплатно
               </Button>
               <p>Без оплаты и регистрации. Личные записи остаются в вашем браузере.</p>

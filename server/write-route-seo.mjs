@@ -310,7 +310,7 @@ async function buildHomeSsr() {
       <p class="kicker">${escapeHtml(freePractice.kicker)}</p>
       <h2>${escapeHtml(freePractice.title)}</h2>
       <p class="section-lead">${escapeHtml(freePractice.lead)}</p>
-      <p><a class="btn btn-ghost" href="${escapeHtml(freePractice.href)}/">${escapeHtml(freePractice.cta)}</a></p>
+      <p><a class="btn btn-ghost" href="${escapeHtml(freePractice.href.endsWith("/") ? freePractice.href : `${freePractice.href}/`)}">${escapeHtml(freePractice.cta)}</a></p>
       <h3>Почему я снова отказываюсь от себя?</h3>
       <p class="section-lead">Иногда кажется, что ситуации совершенно разные. Но в какой-то момент вы замечаете: снова промолчали, уступили, отложили своё желание.</p>
       <p><a class="btn btn-ghost" href="/praktika-ne-otkazyvatsya-ot-sebya/">Пройти бесплатно</a></p>

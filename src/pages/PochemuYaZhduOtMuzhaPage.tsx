@@ -33,7 +33,7 @@ export default function PochemuYaZhduOtMuzhaPage() {
       next={
         <ArticleNext
           title="Если вы замечаете, что ожидание чужой заботы заставляет вас откладывать собственные желания"
-          href="/praktika-ne-otkazyvatsya-ot-sebya"
+          href="/praktika-ne-otkazyvatsya-ot-sebya/"
           linkLabel="Пройти бесплатную практику"
         >
           <p>

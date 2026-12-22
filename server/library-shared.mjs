@@ -160,12 +160,56 @@ export function markdownToHtml(markdown) {
   return html.join("\n");
 }
 
+const FILE_OR_ASSET_PATH =
+  /^\/(?:images|media|assets|api|admin)(?:\/|$)/i;
+const FILE_EXTENSION = /\.[a-z0-9]{2,8}$/i;
+
+/** Canonical public path for article, catalog and practice pages. Leaves files, API, anchors and external URLs unchanged. */
+export function toCanonicalInternalHref(href) {
+  const raw = String(href || "").trim();
+  if (!raw || raw.startsWith("#") || raw.startsWith("mailto:") || raw.startsWith("tel:")) {
+    return raw;
+  }
+
+  let pathPart = raw;
+  let suffix = "";
+  const hashIdx = raw.indexOf("#");
+  const queryIdx = raw.indexOf("?");
+  const cut = [hashIdx, queryIdx].filter((idx) => idx >= 0).sort((a, b) => a - b)[0];
+  if (cut != null) {
+    pathPart = raw.slice(0, cut);
+    suffix = raw.slice(cut);
+  }
+
+  const origin = SITE_ORIGIN;
+  let pathname = pathPart;
+  let prefix = "";
+  if (pathPart.startsWith(origin)) {
+    prefix = origin;
+    pathname = pathPart.slice(origin.length) || "/";
+  } else if (/^https?:\/\//i.test(pathPart) || pathPart.startsWith("//")) {
+    return raw;
+  } else if (!pathPart.startsWith("/")) {
+    return raw;
+  }
+
+  if (pathname === "/" || pathname === "") return raw;
+  if (FILE_OR_ASSET_PATH.test(pathname) || FILE_EXTENSION.test(pathname)) return raw;
+
+  const isCatalog = pathname === "/articles" || pathname === "/articles/";
+  const isSinglePage = /^\/[a-z0-9]+(?:-[a-z0-9]+)*\/?$/i.test(pathname);
+  if (!isCatalog && !isSinglePage) return raw;
+
+  const canonicalPath = pathname.endsWith("/") ? pathname : `${pathname}/`;
+  return `${prefix}${canonicalPath}${suffix}`;
+}
+
 function inlineMarkdown(text) {
   let out = escapeHtml(text);
   // Absolute URLs and same-site article paths: [text](https://...) or [text](/slug)
   out = out.replace(
     /\[([^\]]+)\]\((https?:\/\/[^)\s]+|\/[a-z0-9][a-z0-9\-\/]*)\)/gi,
-    '<a href="$2">$1</a>',
+    (_match, label, href) => `<a href="${toCanonicalInternalHref(href)}">${label}</a>`,
   );
   out = out.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   out = out.replace(/\*([^*]+)\*/g, "<em>$1</em>");

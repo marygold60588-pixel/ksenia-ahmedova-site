@@ -28,7 +28,7 @@ export default function PochemuYaUchityvayuChuzhieZhelaniyaPage() {
       next={
         <ArticleNext
           title="Если вы часто отказываетесь от своих желаний ради близких, а затем испытываете обиду и раздражение"
-          href="/praktika-ne-otkazyvatsya-ot-sebya"
+          href="/praktika-ne-otkazyvatsya-ot-sebya/"
           linkLabel="Пройти бесплатную практику"
         >
           <p>
@@ -125,8 +125,8 @@ export default function PochemuYaUchityvayuChuzhieZhelaniyaPage() {
         В психоаналитической работе особенно интересно исследовать тот короткий момент, в который человек отступает от
         собственного желания. Какие переживания он пытается избежать своим согласием? Почему возможность хотеть разного
         воспринимается как угроза близости? Близкая сцена — когда{" "}
-        <a href="/strah-otkaza-i-ugozhdenie">«да» звучит раньше желания</a>, а о том, как говорить о своих границах, — в
-        материале <a href="/lichnye-granitsy-v-otnosheniyah">о личных границах в отношениях</a>.
+        <a href="/strah-otkaza-i-ugozhdenie/">«да» звучит раньше желания</a>, а о том, как говорить о своих границах, — в
+        материале <a href="/lichnye-granitsy-v-otnosheniyah/">о личных границах в отношениях</a>.
       </p>
       <p>
         За этим может стоять довольно сложный внутренний конфликт. Человек хочет, чтобы с ним считались, но сама
@@ -160,7 +160,7 @@ export default function PochemuYaUchityvayuChuzhieZhelaniyaPage() {
           понимаете, насколько сильно вам этого не хотелось?
         </strong>{" "}
         Если просьба уже прозвучала, но радости всё равно мало — см.{" "}
-        <a href="/esli-ya-sama-poproshu">«Если я сама попрошу — это уже не считается»</a>.
+        <a href="/esli-ya-sama-poproshu/">«Если я сама попрошу — это уже не считается»</a>.
       </p>
 
       <p>

@@ -11,7 +11,7 @@ export const site: SiteContent = {
   nav: [
     { label: "Практика", href: "#expert" },
     { label: "Консультации", href: "#consult" },
-    { label: "Статьи", href: "/articles" },
+    { label: "Статьи", href: "/articles/" },
     { label: "Подарок", href: "#gift" },
     { label: "Бесплатная практика", href: "#free-practice" },
     { label: "Заявка", href: "#request" },
@@ -104,7 +104,7 @@ export const site: SiteContent = {
     title: "Когда мне говорят «нет»",
     lead: "Если чужое «нет» быстро начинает звучать как вердикт о вас, здесь можно разобрать одну конкретную сцену. Несколько минут на странице, без видео и без курса.",
     cta: "Открыть практику",
-    href: "/kogda-govoryat-net",
+    href: "/kogda-govoryat-net/",
   },
   voices: {
     kicker: "Отзывы",

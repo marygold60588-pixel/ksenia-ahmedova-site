@@ -78,7 +78,7 @@ export default function LibraryArticlePage() {
   }, [article]);
 
   if (!article || !meta) {
-    return <Navigate to="/articles" replace />;
+    return <Navigate to="/articles/" replace />;
   }
 
   const related = article.related
@@ -113,7 +113,7 @@ export default function LibraryArticlePage() {
             <p className="kicker">Дальше</p>
             <h2>Смотрите другие статьи</h2>
             <p>
-              <Link className="article-next-link" to="/articles">
+              <Link className="article-next-link" to="/articles/">
                 Перейти в каталог
               </Link>
             </p>
@@ -133,7 +133,7 @@ export default function LibraryArticlePage() {
           <p className="kicker">Возможно, вам будет интересно</p>
           <div className="library-related-grid">
             {related.map((item) => (
-              <a key={item.slug} className="library-related-card" href={`/${item.slug}`}>
+              <a key={item.slug} className="library-related-card" href={`/${item.slug}/`}>
                 <div className="library-related-cover">
                   {item.cover ? (
                     <img src={item.cover} alt={item.coverAlt || item.h1} width={640} height={360} loading="lazy" />

@@ -130,19 +130,19 @@ export default function StrahOtverzheniyaPage() {
           </p>
           <p>
             Отдельную сцену — когда просьба так и не звучит — я разбирала в статье{" "}
-            <a href="/boyus-prosit">«Почему я боюсь просить»</a>.
+            <a href="/boyus-prosit/">«Почему я боюсь просить»</a>.
           </p>
           <p>
             Сцену, где «да» звучит раньше желания, — в статье{" "}
-            <a href="/strah-otkaza-i-ugozhdenie">«Почему я соглашаюсь, хотя не хочу»</a>.
+            <a href="/strah-otkaza-i-ugozhdenie/">«Почему я соглашаюсь, хотя не хочу»</a>.
           </p>
           <p>
             Сцену после отказа — когда хочется закрыть чат, остыть или сказать «мне и не надо» — в статье{" "}
-            <a href="/posle-otkaza-hochu-ischeznut">«Почему после отказа хочется исчезнуть»</a>.
+            <a href="/posle-otkaza-hochu-ischeznut/">«Почему после отказа хочется исчезнуть»</a>.
           </p>
           <p>
             Близкая тема — как страх быть отвергнутым влияет на отношения — в материале{" "}
-            <a href="/strah-byt-otvergnutym">«Страх быть отвергнутым»</a>.
+            <a href="/strah-byt-otvergnutym/">«Страх быть отвергнутым»</a>.
           </p>
 
           <h2>Как это проявляется во взрослой жизни</h2>
@@ -353,7 +353,7 @@ export default function StrahOtverzheniyaPage() {
               о себе и что вы сделали дальше. Короткая практика на 5–7 минут.
             </p>
             <p className="article-next-cta">
-              <a className="btn btn-solid" href="/kogda-govoryat-net">
+              <a className="btn btn-solid" href="/kogda-govoryat-net/">
                 Пройти бесплатную практику
               </a>
             </p>
