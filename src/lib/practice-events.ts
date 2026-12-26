@@ -1,4 +1,5 @@
 import { getApiBaseUrl, isApiConfigured } from "@/api/client";
+import { isAnalyticsDisabled, recordAnalyticsProbe } from "@/lib/analytics-guard";
 
 export type PracticeId = "kogda-govoryat-net" | "self-refusal";
 export type PracticeEventName = "open" | "start" | "complete" | "consult_click";
@@ -29,6 +30,8 @@ export async function trackPracticeEvent(
   event: PracticeEventName,
 ): Promise<void> {
   if (typeof window === "undefined") return;
+  recordAnalyticsProbe({ kind: "practice", name: `${practiceId}:${event}` });
+  if (isAnalyticsDisabled()) return;
   if (!isApiConfigured()) return;
 
   try {

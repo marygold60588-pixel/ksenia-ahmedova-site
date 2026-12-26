@@ -1,3 +1,5 @@
+import { isAnalyticsDisabled, recordAnalyticsProbe } from "@/lib/analytics-guard";
+
 export const METRIKA_COUNTER_ID = 112330836;
 
 export const metrikaGoals = {
@@ -20,6 +22,8 @@ export function reachGoal(
   target: MetrikaGoal | string,
   params?: Record<string, string | number | boolean>,
 ) {
+  recordAnalyticsProbe({ kind: "goal", name: String(target), params });
+  if (isAnalyticsDisabled()) return;
   if (params) {
     window.ym?.(METRIKA_COUNTER_ID, "reachGoal", target, params);
     return;
@@ -28,5 +32,11 @@ export function reachGoal(
 }
 
 export function hit(url: string, options?: { title?: string; referer?: string }) {
+  recordAnalyticsProbe({
+    kind: "hit",
+    name: url,
+    params: options ? { title: options.title || "", referer: options.referer || "" } : undefined,
+  });
+  if (isAnalyticsDisabled()) return;
   window.ym?.(METRIKA_COUNTER_ID, "hit", url, options);
 }

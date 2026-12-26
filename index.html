@@ -6,43 +6,82 @@
     <meta charset="UTF-8" />
     <!-- Yandex.Metrika counter -->
     <script type="text/javascript">
-      (function (m, e, t, r, i, k, a) {
-        m[i] =
-          m[i] ||
-          function () {
-            (m[i].a = m[i].a || []).push(arguments);
-          };
-        m[i].l = 1 * new Date();
-        for (var j = 0; j < document.scripts.length; j++) {
-          if (document.scripts[j].src === r) {
-            return;
+      (function () {
+        function technicalVisit() {
+          try {
+            var host = location.hostname;
+            if (
+              host === "localhost" ||
+              host === "127.0.0.1" ||
+              host === "[::1]" ||
+              host.slice(-6) === ".local"
+            ) {
+              return true;
+            }
+            var params = new URLSearchParams(location.search);
+            if (
+              params.get("analytics") === "0" ||
+              params.get("metrika") === "0" ||
+              params.get("tech_test") === "1"
+            ) {
+              sessionStorage.setItem("ksenia_tech_test", "1");
+              return true;
+            }
+            if (sessionStorage.getItem("ksenia_tech_test") === "1") return true;
+            if (localStorage.getItem("ksenia_tech_test") === "1") return true;
+            if (navigator.webdriver) return true;
+          } catch (error) {
+            return true;
           }
+          return false;
         }
-        k = e.createElement(t);
-        a = e.getElementsByTagName(t)[0];
-        k.async = 1;
-        k.src = r;
-        a.parentNode.insertBefore(k, a);
-      })(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
 
-      ym(112330836, "init", {
-        clickmap: true,
-        trackLinks: true,
-        accurateTrackBounce: true,
-        webvisor: true,
-        ssr: false,
-      });
+        window.__KSENIA_ANALYTICS_DISABLED = technicalVisit();
+        if (window.__KSENIA_ANALYTICS_DISABLED) return;
+
+        (function (m, e, t, r, i, k, a) {
+          m[i] =
+            m[i] ||
+            function () {
+              (m[i].a = m[i].a || []).push(arguments);
+            };
+          m[i].l = 1 * new Date();
+          for (var j = 0; j < document.scripts.length; j++) {
+            if (document.scripts[j].src === r) {
+              return;
+            }
+          }
+          k = e.createElement(t);
+          a = e.getElementsByTagName(t)[0];
+          k.async = 1;
+          k.src = r;
+          a.parentNode.insertBefore(k, a);
+        })(window, document, "script", "https://mc.yandex.ru/metrika/tag.js", "ym");
+
+        ym(112330836, "init", {
+          clickmap: true,
+          trackLinks: true,
+          accurateTrackBounce: true,
+          webvisor: true,
+          ssr: false,
+        });
+      })();
     </script>
     <!-- /Yandex.Metrika counter -->
     <!-- Google tag (gtag.js) -->
-    <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZWP6FP9FVL"></script>
     <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag() {
-        dataLayer.push(arguments);
+      if (!window.__KSENIA_ANALYTICS_DISABLED) {
+        var gtagScript = document.createElement("script");
+        gtagScript.async = true;
+        gtagScript.src = "https://www.googletagmanager.com/gtag/js?id=G-ZWP6FP9FVL";
+        document.head.appendChild(gtagScript);
+        window.dataLayer = window.dataLayer || [];
+        function gtag() {
+          dataLayer.push(arguments);
+        }
+        gtag("js", new Date());
+        gtag("config", "G-ZWP6FP9FVL");
       }
-      gtag("js", new Date());
-      gtag("config", "G-ZWP6FP9FVL");
     </script>
     <!-- /Google tag (gtag.js) -->
     <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect fill='%23141610' width='32' height='32'/><text x='16' y='22' text-anchor='middle' font-size='16' fill='%23EDE6D9' font-family='Georgia'>А</text></svg>" />
