@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex,follow"><meta name="map-version" content="2026-12-29-v2-cinematic-1.2">
+<meta name="robots" content="noindex,follow"><meta name="map-version" content="2026-12-29-v2-author-voice-1.3">
 <title>Карта повторяющихся сценариев отношений — Ксения Ахмедова</title>
 <meta name="description" content="Авторское интерактивное исследование истории отношений.">
 <link rel="preload" as="image" href="adult-scenes.webp"><link rel="canonical" href="https://ksenia-ahmedova.ru/karta-scenariev-otnosheniy-2/index.html">
@@ -19,21 +19,27 @@
 .node small{margin:4px 0 0}.node p{font:21px/1.43 var(--serif)}
 .node:last-child{grid-column:auto}.node:last-child:before{background:var(--gold)}.node.arrow:after{content:none}
 @media(max-width:600px){.map{padding-left:22px;gap:11px}.map:before{left:6px}.node{grid-template-columns:1fr;gap:7px;padding:13px 15px}.node small{margin:0}.node p{font-size:19px}.node:before{left:-22px;top:19px}}
+/* Quiet, opt-in voice accompaniment. */
+.author>div{min-width:0}.author audio,.intro-player audio{display:block;width:100%;height:44px;margin:9px 0 0;color-scheme:light}
+.author details,.intro-player details{margin-top:8px}.author details summary,.intro-player details summary{color:#6b5540;font-size:13px;cursor:pointer;text-underline-offset:3px}
+.author details[open] summary,.intro-player details[open] summary{margin-bottom:6px}
+.intro-player{max-width:460px;margin:20px 0 0;padding-top:13px;border-top:1px solid var(--line)}
+.intro-player p{font:17px/1.5 var(--serif);margin:7px 0 0}
 </style>
 </head>
 <body><div class="frame"><header class="mast"><a class="wordmark" href="https://ksenia-ahmedova.ru/">Ксения Ахмедова<small>Психология отношений</small></a><a class="site-link" href="https://ksenia-ahmedova.ru/">На сайт</a></header>
-<main><section id="entry"><div class="entry"><div class="entry-copy"><p class="kicker">Карта повторяющихся сценариев отношений</p><h1 class="hero-title">Другие люди.<br>А история — <em>та же.</em></h1><p class="lede">Возможно, сегодня вы уже ловили себя на мысли: «Господи, почему со мной опять это происходит?»</p><p class="sub">Давайте возьмём один реальный эпизод ваших отношений и постепенно посмотрим, какие чувства, реакции и знакомые истории за ним стоят. В конце у вас будет собственная карта — не готовый диагноз, а ваш способ увидеть то, что обычно остаётся за кадром.</p><button id="start" class="btn">Открыть свою историю <span aria-hidden="true">→</span></button><p class="meta">В своём темпе · Без регистрации · Любой вопрос можно пропустить</p></div><div class="hero-portrait" role="img" aria-label="Портрет Ксении Ахмедовой"><div class="portrait-caption">Ксения Ахмедова<small>Автор карты, психоаналитик</small></div></div></div><p class="notice">Это авторский инструмент самонаблюдения, а не диагностика или психотерапия. Изображения служат только приглашением к ассоциациям. Ваши записи остаются в этой вкладке и не отправляются на сервер. Если сейчас слишком трудно возвращаться к какой-либо истории, не нужно этого делать.</p></section>
+<main><section id="entry"><div class="entry"><div class="entry-copy"><p class="kicker">Карта повторяющихся сценариев отношений</p><h1 class="hero-title">Другие люди.<br>А история — <em>та же.</em></h1><p class="lede">Возможно, сегодня вы уже ловили себя на мысли: «Господи, почему со мной опять это происходит?»</p><p class="sub">Давайте возьмём один реальный эпизод ваших отношений и постепенно посмотрим, какие чувства, реакции и знакомые истории за ним стоят. В конце у вас будет собственная карта — не готовый диагноз, а ваш способ увидеть то, что обычно остаётся за кадром.</p><button id="start" class="btn">Открыть свою историю <span aria-hidden="true">→</span></button><p class="meta">В своём темпе · Без регистрации · Любой вопрос можно пропустить</p><div id="entry-audio" class="intro-player"></div></div><div class="hero-portrait" role="img" aria-label="Портрет Ксении Ахмедовой"><div class="portrait-caption">Ксения Ахмедова<small>Автор карты, психоаналитик</small></div></div></div><p class="notice">Это авторский инструмент самонаблюдения, а не диагностика или психотерапия. Изображения служат только приглашением к ассоциациям. Ваши записи остаются в этой вкладке и не отправляются на сервер. Если сейчас слишком трудно возвращаться к какой-либо истории, не нужно этого делать.</p></section>
 <section id="wizard" hidden><div class="thread" id="thread" aria-label="Этапы исследования"></div><div class="work"><div id="step"></div><p id="error" class="err" role="alert"></p><nav class="nav" aria-label="Навигация по карте"><button id="back" class="quiet">← Назад</button><div class="right"><button id="skip" class="quiet">Пропустить</button><button id="next" class="btn">Продолжить →</button></div></nav></div></section>
 <section id="result" class="work" hidden></section></main>
 <footer class="footer"><span>Ксения Ахмедова · Психология отношений</span><a href="https://ksenia-ahmedova.ru/legal/privacy/">Политика конфиденциальности</a></footer></div>
 <script>
 'use strict';
 const PORTRAIT='/media/portraits/cream%20smile.png',CONSULT='https://t.me/ksenia_akhmedova_bot?start=website';
-// Attach author recordings here later, e.g. intro:'audio/intro.mp3'. Empty by design: no synthesized or simulated author voice.
-const AUDIO={};
+// The author's real, individually recorded voice; audio is opt-in.
+const AUDIO={"repair":"audio/repair.mp3","carry":"audio/carry.mp3","silence":"audio/silence.mp3","compare":"audio/compare.mp3","uncertainty":"audio/uncertainty.mp3","near":"audio/near.mp3","own":"audio/own.mp3","trace":"audio/trace.mp3","assoc":"audio/assoc.mp3","bridge":"audio/bridge.mp3","symbol":"audio/symbol.mp3","intro":"audio/intro.mp3"};
 const authorScripts={
  intro:'Может быть, в последние дни вас кто-то особенно задел. Не торопитесь рассказывать, каким был этот человек. Давайте сначала на несколько минут остановимся на одной сцене. В ней вы столкнулись с другим, и с вами что-то произошло. Что именно — мы попробуем заметить вместе.',
- repair:'Вы ждёте, напоминаете, иногда уже злитесь на саму себя за то, что снова напомнили. Может быть, вам трудно не столько из-за самого дела, сколько из-за ощущения: оно нужно только вам. И я не предлагаю сейчас искать причину в вашем детстве. Сначала давайте посмотрим, действительно ли другой выполняет то, о чём вы договорились.',
+ repair:'Вы ждёте, напоминаете, иногда уже злитесь на саму себя за то, что снова напомнили. Может быть, вам трудно не столько из-за самого дела, сколько из-за ощущения: оно нужно только вам. И я не предлагаю сейчас искать причину в вашем детстве. Сначала давайте посмотрим, действительно ли другой не выполняет то, о чём вы договорились.',
  carry:'Возможно, вы настолько хорошо умеете справляться, что окружающим очень удобно рядом с вами. Но бывает любопытно остановиться на секунду раньше, чем вы начинаете решать очередную проблему. Что именно произошло бы, если бы в этот раз вы не подключились?',
  silence:'Вы ещё ничего не сказали, а внутри уже будто состоялся разговор, в котором ваши желания вызвали недовольство. Иногда это точное знание о том, как ведёт себя другой, иногда — ожидание. Давайте не смешивать эти две вещи.',
  compare:'Иногда рядом с интересным человеком мы словно теряем из виду часть собственной жизни. Просто представьте его на мгновение без себя. А теперь себя — без него. Что именно меняется в том, как вы себя воспринимаете?',
@@ -99,9 +105,10 @@ const note=(field,label,placeholder='По желанию…')=>'<div class="form
 const art=(index,kind)=>'<span class="scene-art '+kind+'" aria-hidden="true" style="background-position:'+((index%3)*50)+'% '+(Math.floor(index/3)*100)+'%"></span>';
 const gallery=(indices,kind,field)=>'<div class="cards">'+indices.map(i=>{let d=(kind==='adult'?scenes:childhood)[i];let id=kind==='adult'?d.id:String(d.i); return '<button class="scene-card" type="button" data-card="'+field+'" data-value="'+id+'" aria-pressed="'+(S[field]===id)+'">'+art(i,kind)+'<span class="scene-label">'+esc(d.title)+'</span><span class="scene-desc">'+esc(d.desc)+'</span></button>'}).join('')+'</div>';
 const special=(field,v,label)=>'<button class="plain-select" type="button" data-card="'+field+'" data-value="'+v+'" aria-pressed="'+(S[field]===v)+'">'+esc(label)+'</button>';
-const author=(key)=>'<aside class="author"><img src="'+PORTRAIT+'" alt=""><div><span class="author-name">Авторское обращение · текстовая версия</span><p class="author-quote">'+esc(authorScripts[key])+'</p>'+(AUDIO[key]?'<audio controls preload="none" src="'+esc(AUDIO[key])+'">Аудиоверсия</audio>':'')+'</div></aside>';
+const voice=(key)=>'<span class="author-name">Ксения Ахмедова · голосовое обращение</span><audio controls preload="none" aria-label="Прослушать обращение Ксении Ахмедовой" src="'+esc(AUDIO[key])+'">Аудиоверсия</audio><details><summary>Прочитать текстовую версию</summary><p class="author-quote">'+esc(authorScripts[key])+'</p></details>';
+const author=(key)=>'<aside class="author"><img src="'+PORTRAIT+'" alt=""><div>'+(AUDIO[key]?voice(key):'<span class="author-name">Авторское обращение · текстовая версия</span><p class="author-quote">'+esc(authorScripts[key])+'</p>')+'</div></aside>';
 const header=(subtitle)=>'<div class="stepmark">'+chapters[chapterAt[S.step]]+'</div><h1 class="question" id="qtitle">'+titles[S.step]+'</h1><p class="context">'+subtitle+'</p>';
-function show(section){['entry','wizard','result'].forEach(x=>$(x).hidden=x!==section);window.scrollTo({top:0,behavior:'instant'})}
+function show(section){['entry','wizard','result'].forEach(x=>{$(x).querySelectorAll('audio').forEach(a=>a.pause());$(x).hidden=x!==section;});window.scrollTo({top:0,behavior:'instant'})}
 function focusTitle(){const e=document.querySelector('#qtitle,#result h1');if(e){e.setAttribute('tabindex','-1');e.focus({preventScroll:true})}}
 function bind(){
  const area=$('step');
@@ -176,5 +183,6 @@ function result(){
  $('save').onclick=()=>save(facts,connection);$('edit').onclick=()=>{S.step=0;render()};$('restart').onclick=()=>{if(confirm('Начать заново? Нынешние ответы будут удалены из этой вкладки.')){resetAnswers();S.step=0;show('entry')}};document.querySelector('#result h1').setAttribute('tabindex','-1');document.querySelector('#result h1').focus({preventScroll:true});
 }
 function save(facts,connection){const items=['МОЯ КАРТА ОТНОШЕНИЙ — Ксения Ахмедова','Авторское самонаблюдение; не диагноз и не валидированный тест.','',...facts.map(([n,v])=>n+': '+v),'','Что отозвалось: '+[S.againNote,S.assocNote].filter(Boolean).join(' / '),'Возможная связь: '+connection,'Мой отклик: '+(S.agree||'Не отмечен'),'Моё уточнение: '+S.meaningNote,'Мои слова: '+S.own,'К чему вернуться: '+S.nextNote];const blob=new Blob([items.join('\n')],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='moya-karta-otnosheniy.txt';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);$('saveStatus').textContent='Файл подготовлен к сохранению на вашем устройстве. Ваши записи не передавались на сервер.'}
+$('entry-audio').innerHTML=voice('intro');
 $('start').onclick=()=>{S.step=0;render()};$('next').onclick=()=>advance(false);$('skip').onclick=()=>advance(true);$('back').onclick=()=>{if(S.step===0){show('entry');return}if(S.safety&&S.step===8)S.step=4;else S.step--;render()};
 </script></body></html>
