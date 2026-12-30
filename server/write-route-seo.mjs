@@ -89,6 +89,17 @@ function practiceHtml(slug) {
       </p>
     </section>`;
   }
+  if (cta.practice === "karta-scenariev") {
+    return `
+    <section class="article-next">
+      <p class="kicker">Дальше</p>
+      <h2>Карта повторяющихся сценариев отношений</h2>
+      <p>Небольшое исследование своей ситуации. Это не диагностический тест и не обещание мгновенных изменений.</p>
+      <p class="article-next-cta">
+        <a class="btn btn-solid" href="${escapeHtml(cta.href)}">Пройти бесплатное исследование</a>
+      </p>
+    </section>`;
+  }
   return `
     <section class="article-next">
       <p class="kicker">Дальше</p>

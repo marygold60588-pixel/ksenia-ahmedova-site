@@ -15,6 +15,7 @@ export const RESERVED_SLUGS = new Set([
   "posle-otkaza-hochu-ischeznut",
   "pochemu-ya-uchityvayu-chuzhie-zhelaniya",
   "pochemu-ya-zhdu-ot-muzha",
+  "karta-scenariev-otnosheniy-2",
   "kogda-govoryat-net",
   "praktika-ne-otkazyvatsya-ot-sebya",
   "api",
@@ -29,6 +30,7 @@ export const PRACTICE_HREF = {
   "kogda-net": "/kogda-govoryat-net/",
   "otkaz-ot-sebya": "/praktika-ne-otkazyvatsya-ot-sebya/",
   consultation: "https://t.me/ksenia_akhmedova_bot?start=website",
+  "karta-scenariev": "https://ksenia-ahmedova.ru/karta-scenariev-otnosheniy-2/",
   none: "",
 };
 
